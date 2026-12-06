@@ -1,0 +1,4184 @@
+{
+  "dataset": {
+    "name": "UCI Machine Learning Repository \u2014 Heart Disease (Cleveland)",
+    "url": "https://archive.ics.uci.edu/ml/machine-learning-databases/heart-disease/processed.cleveland.data",
+    "total_records": 303,
+    "complete_records": 297,
+    "missing_records_count": 6,
+    "missing_row_indices_0based": [
+      87,
+      166,
+      192,
+      266,
+      287,
+      302
+    ],
+    "imputation_policy": "Complete-case primary evaluation (n=297) plus mode-imputed full cohort (n=303) using complete-case modes for ca and thal.",
+    "imputation_modes": {
+      "ca_mode": 0,
+      "thal_mode": 3
+    }
+  },
+  "cohort_297_complete": {
+    "n": 297,
+    "roc_auc": 0.847331,
+    "optimal_youden_threshold": 0.7957,
+    "optimal_youden_index": 0.555976,
+    "metrics_by_threshold": {
+      "optimal_youden": {
+        "threshold": 0.7957,
+        "N": 297,
+        "matrix": {
+          "A_TP": 101,
+          "B_FP": 29,
+          "C_FN": 36,
+          "D_TN": 131
+        },
+        "sensitivity_tpr": 0.737226,
+        "specificity_tnr": 0.81875,
+        "miss_rate_fnr": 0.262774,
+        "fall_out_fpr": 0.18125,
+        "precision_ppv": 0.776923,
+        "npv": 0.784431,
+        "fdr": 0.223077,
+        "false_omission_rate_for": 0.215569,
+        "prevalence": 0.461279,
+        "accuracy": 0.781145,
+        "misclassification_rate": 0.218855,
+        "youden_index": 0.555976,
+        "lr_plus": 4.067455,
+        "lr_minus": 0.320945,
+        "dor": 12.673372,
+        "prevalence_adjusted": {
+          "prevalence_12pct": {
+            "prevalence": 0.12,
+            "adjusted_ppv": 0.35677,
+            "adjusted_npv": 0.95807
+          },
+          "prevalence_20pct": {
+            "prevalence": 0.2,
+            "adjusted_ppv": 0.504181,
+            "adjusted_npv": 0.925723
+          }
+        }
+      },
+      "cutoff_0_50": {
+        "threshold": 0.5,
+        "N": 297,
+        "matrix": {
+          "A_TP": 132,
+          "B_FP": 86,
+          "C_FN": 5,
+          "D_TN": 74
+        },
+        "sensitivity_tpr": 0.963504,
+        "specificity_tnr": 0.4625,
+        "miss_rate_fnr": 0.036496,
+        "fall_out_fpr": 0.5375,
+        "precision_ppv": 0.605505,
+        "npv": 0.936709,
+        "fdr": 0.394495,
+        "false_omission_rate_for": 0.063291,
+        "prevalence": 0.461279,
+        "accuracy": 0.693603,
+        "misclassification_rate": 0.306397,
+        "youden_index": 0.426004,
+        "lr_plus": 1.792565,
+        "lr_minus": 0.078911,
+        "dor": 22.716279,
+        "prevalence_adjusted": {
+          "prevalence_12pct": {
+            "prevalence": 0.12,
+            "adjusted_ppv": 0.196426,
+            "adjusted_npv": 0.989354
+          },
+          "prevalence_20pct": {
+            "prevalence": 0.2,
+            "adjusted_ppv": 0.30946,
+            "adjusted_npv": 0.980654
+          }
+        }
+      },
+      "cutoff_0_65": {
+        "threshold": 0.65,
+        "N": 297,
+        "matrix": {
+          "A_TP": 117,
+          "B_FP": 67,
+          "C_FN": 20,
+          "D_TN": 93
+        },
+        "sensitivity_tpr": 0.854015,
+        "specificity_tnr": 0.58125,
+        "miss_rate_fnr": 0.145985,
+        "fall_out_fpr": 0.41875,
+        "precision_ppv": 0.63587,
+        "npv": 0.823009,
+        "fdr": 0.36413,
+        "false_omission_rate_for": 0.176991,
+        "prevalence": 0.461279,
+        "accuracy": 0.707071,
+        "misclassification_rate": 0.292929,
+        "youden_index": 0.435265,
+        "lr_plus": 2.039438,
+        "lr_minus": 0.251158,
+        "dor": 8.120149,
+        "prevalence_adjusted": {
+          "prevalence_12pct": {
+            "prevalence": 0.12,
+            "adjusted_ppv": 0.217592,
+            "adjusted_npv": 0.966885
+          },
+          "prevalence_20pct": {
+            "prevalence": 0.2,
+            "adjusted_ppv": 0.337687,
+            "adjusted_npv": 0.94092
+          }
+        }
+      },
+      "cutoff_0_75": {
+        "threshold": 0.75,
+        "N": 297,
+        "matrix": {
+          "A_TP": 104,
+          "B_FP": 38,
+          "C_FN": 33,
+          "D_TN": 122
+        },
+        "sensitivity_tpr": 0.759124,
+        "specificity_tnr": 0.7625,
+        "miss_rate_fnr": 0.240876,
+        "fall_out_fpr": 0.2375,
+        "precision_ppv": 0.732394,
+        "npv": 0.787097,
+        "fdr": 0.267606,
+        "false_omission_rate_for": 0.212903,
+        "prevalence": 0.461279,
+        "accuracy": 0.760943,
+        "misclassification_rate": 0.239057,
+        "youden_index": 0.521624,
+        "lr_plus": 3.196312,
+        "lr_minus": 0.315903,
+        "dor": 10.118022,
+        "prevalence_adjusted": {
+          "prevalence_12pct": {
+            "prevalence": 0.12,
+            "adjusted_ppv": 0.303554,
+            "adjusted_npv": 0.958701
+          },
+          "prevalence_20pct": {
+            "prevalence": 0.2,
+            "adjusted_ppv": 0.44416,
+            "adjusted_npv": 0.926805
+          }
+        }
+      }
+    },
+    "roc_curve_points": [
+      {
+        "threshold": 1.01,
+        "fpr": 0.0,
+        "tpr": 0.0,
+        "specificity": 1.0,
+        "youden": 0.0
+      },
+      {
+        "threshold": 0.9687,
+        "fpr": 0.0,
+        "tpr": 0.007299,
+        "specificity": 1.0,
+        "youden": 0.007299
+      },
+      {
+        "threshold": 0.9686,
+        "fpr": 0.0,
+        "tpr": 0.014599,
+        "specificity": 1.0,
+        "youden": 0.014599
+      },
+      {
+        "threshold": 0.9649,
+        "fpr": 0.0,
+        "tpr": 0.021898,
+        "specificity": 1.0,
+        "youden": 0.021898
+      },
+      {
+        "threshold": 0.9586,
+        "fpr": 0.0,
+        "tpr": 0.029197,
+        "specificity": 1.0,
+        "youden": 0.029197
+      },
+      {
+        "threshold": 0.9577,
+        "fpr": 0.0,
+        "tpr": 0.036496,
+        "specificity": 1.0,
+        "youden": 0.036496
+      },
+      {
+        "threshold": 0.9571,
+        "fpr": 0.0,
+        "tpr": 0.043796,
+        "specificity": 1.0,
+        "youden": 0.043796
+      },
+      {
+        "threshold": 0.9564,
+        "fpr": 0.0,
+        "tpr": 0.051095,
+        "specificity": 1.0,
+        "youden": 0.051095
+      },
+      {
+        "threshold": 0.955,
+        "fpr": 0.0,
+        "tpr": 0.065693,
+        "specificity": 1.0,
+        "youden": 0.065693
+      },
+      {
+        "threshold": 0.9539,
+        "fpr": 0.0,
+        "tpr": 0.072993,
+        "specificity": 1.0,
+        "youden": 0.072993
+      },
+      {
+        "threshold": 0.9517,
+        "fpr": 0.0,
+        "tpr": 0.080292,
+        "specificity": 1.0,
+        "youden": 0.080292
+      },
+      {
+        "threshold": 0.9501,
+        "fpr": 0.0,
+        "tpr": 0.087591,
+        "specificity": 1.0,
+        "youden": 0.087591
+      },
+      {
+        "threshold": 0.9486,
+        "fpr": 0.0,
+        "tpr": 0.094891,
+        "specificity": 1.0,
+        "youden": 0.094891
+      },
+      {
+        "threshold": 0.9468,
+        "fpr": 0.0,
+        "tpr": 0.10219,
+        "specificity": 1.0,
+        "youden": 0.10219
+      },
+      {
+        "threshold": 0.9467,
+        "fpr": 0.0,
+        "tpr": 0.109489,
+        "specificity": 1.0,
+        "youden": 0.109489
+      },
+      {
+        "threshold": 0.9464,
+        "fpr": 0.0,
+        "tpr": 0.116788,
+        "specificity": 1.0,
+        "youden": 0.116788
+      },
+      {
+        "threshold": 0.9446,
+        "fpr": 0.0,
+        "tpr": 0.124088,
+        "specificity": 1.0,
+        "youden": 0.124088
+      },
+      {
+        "threshold": 0.9427,
+        "fpr": 0.0,
+        "tpr": 0.131387,
+        "specificity": 1.0,
+        "youden": 0.131387
+      },
+      {
+        "threshold": 0.9423,
+        "fpr": 0.0,
+        "tpr": 0.138686,
+        "specificity": 1.0,
+        "youden": 0.138686
+      },
+      {
+        "threshold": 0.9403,
+        "fpr": 0.00625,
+        "tpr": 0.138686,
+        "specificity": 0.99375,
+        "youden": 0.132436
+      },
+      {
+        "threshold": 0.9384,
+        "fpr": 0.00625,
+        "tpr": 0.145985,
+        "specificity": 0.99375,
+        "youden": 0.139735
+      },
+      {
+        "threshold": 0.9359,
+        "fpr": 0.00625,
+        "tpr": 0.153285,
+        "specificity": 0.99375,
+        "youden": 0.147035
+      },
+      {
+        "threshold": 0.9316,
+        "fpr": 0.00625,
+        "tpr": 0.160584,
+        "specificity": 0.99375,
+        "youden": 0.154334
+      },
+      {
+        "threshold": 0.9313,
+        "fpr": 0.00625,
+        "tpr": 0.167883,
+        "specificity": 0.99375,
+        "youden": 0.161633
+      },
+      {
+        "threshold": 0.9312,
+        "fpr": 0.00625,
+        "tpr": 0.175182,
+        "specificity": 0.99375,
+        "youden": 0.168932
+      },
+      {
+        "threshold": 0.9307,
+        "fpr": 0.00625,
+        "tpr": 0.182482,
+        "specificity": 0.99375,
+        "youden": 0.176232
+      },
+      {
+        "threshold": 0.9295,
+        "fpr": 0.00625,
+        "tpr": 0.189781,
+        "specificity": 0.99375,
+        "youden": 0.183531
+      },
+      {
+        "threshold": 0.9292,
+        "fpr": 0.00625,
+        "tpr": 0.19708,
+        "specificity": 0.99375,
+        "youden": 0.19083
+      },
+      {
+        "threshold": 0.9289,
+        "fpr": 0.0125,
+        "tpr": 0.19708,
+        "specificity": 0.9875,
+        "youden": 0.18458
+      },
+      {
+        "threshold": 0.9252,
+        "fpr": 0.0125,
+        "tpr": 0.20438,
+        "specificity": 0.9875,
+        "youden": 0.19188
+      },
+      {
+        "threshold": 0.9239,
+        "fpr": 0.0125,
+        "tpr": 0.211679,
+        "specificity": 0.9875,
+        "youden": 0.199179
+      },
+      {
+        "threshold": 0.9221,
+        "fpr": 0.0125,
+        "tpr": 0.218978,
+        "specificity": 0.9875,
+        "youden": 0.206478
+      },
+      {
+        "threshold": 0.9214,
+        "fpr": 0.0125,
+        "tpr": 0.226277,
+        "specificity": 0.9875,
+        "youden": 0.213777
+      },
+      {
+        "threshold": 0.9187,
+        "fpr": 0.01875,
+        "tpr": 0.226277,
+        "specificity": 0.98125,
+        "youden": 0.207527
+      },
+      {
+        "threshold": 0.9181,
+        "fpr": 0.025,
+        "tpr": 0.226277,
+        "specificity": 0.975,
+        "youden": 0.201277
+      },
+      {
+        "threshold": 0.9168,
+        "fpr": 0.025,
+        "tpr": 0.233577,
+        "specificity": 0.975,
+        "youden": 0.208577
+      },
+      {
+        "threshold": 0.9159,
+        "fpr": 0.03125,
+        "tpr": 0.233577,
+        "specificity": 0.96875,
+        "youden": 0.202327
+      },
+      {
+        "threshold": 0.9155,
+        "fpr": 0.03125,
+        "tpr": 0.240876,
+        "specificity": 0.96875,
+        "youden": 0.209626
+      },
+      {
+        "threshold": 0.9152,
+        "fpr": 0.03125,
+        "tpr": 0.248175,
+        "specificity": 0.96875,
+        "youden": 0.216925
+      },
+      {
+        "threshold": 0.9141,
+        "fpr": 0.03125,
+        "tpr": 0.255474,
+        "specificity": 0.96875,
+        "youden": 0.224224
+      },
+      {
+        "threshold": 0.9138,
+        "fpr": 0.03125,
+        "tpr": 0.262774,
+        "specificity": 0.96875,
+        "youden": 0.231524
+      },
+      {
+        "threshold": 0.9132,
+        "fpr": 0.03125,
+        "tpr": 0.270073,
+        "specificity": 0.96875,
+        "youden": 0.238823
+      },
+      {
+        "threshold": 0.9127,
+        "fpr": 0.03125,
+        "tpr": 0.277372,
+        "specificity": 0.96875,
+        "youden": 0.246122
+      },
+      {
+        "threshold": 0.9122,
+        "fpr": 0.03125,
+        "tpr": 0.284672,
+        "specificity": 0.96875,
+        "youden": 0.253422
+      },
+      {
+        "threshold": 0.9121,
+        "fpr": 0.03125,
+        "tpr": 0.291971,
+        "specificity": 0.96875,
+        "youden": 0.260721
+      },
+      {
+        "threshold": 0.9109,
+        "fpr": 0.03125,
+        "tpr": 0.29927,
+        "specificity": 0.96875,
+        "youden": 0.26802
+      },
+      {
+        "threshold": 0.9097,
+        "fpr": 0.03125,
+        "tpr": 0.306569,
+        "specificity": 0.96875,
+        "youden": 0.275319
+      },
+      {
+        "threshold": 0.9092,
+        "fpr": 0.03125,
+        "tpr": 0.313869,
+        "specificity": 0.96875,
+        "youden": 0.282619
+      },
+      {
+        "threshold": 0.9085,
+        "fpr": 0.03125,
+        "tpr": 0.321168,
+        "specificity": 0.96875,
+        "youden": 0.289918
+      },
+      {
+        "threshold": 0.9084,
+        "fpr": 0.0375,
+        "tpr": 0.321168,
+        "specificity": 0.9625,
+        "youden": 0.283668
+      },
+      {
+        "threshold": 0.9071,
+        "fpr": 0.0375,
+        "tpr": 0.328467,
+        "specificity": 0.9625,
+        "youden": 0.290967
+      },
+      {
+        "threshold": 0.8993,
+        "fpr": 0.0375,
+        "tpr": 0.335766,
+        "specificity": 0.9625,
+        "youden": 0.298266
+      },
+      {
+        "threshold": 0.8992,
+        "fpr": 0.04375,
+        "tpr": 0.335766,
+        "specificity": 0.95625,
+        "youden": 0.292016
+      },
+      {
+        "threshold": 0.8985,
+        "fpr": 0.04375,
+        "tpr": 0.343066,
+        "specificity": 0.95625,
+        "youden": 0.299316
+      },
+      {
+        "threshold": 0.8974,
+        "fpr": 0.04375,
+        "tpr": 0.350365,
+        "specificity": 0.95625,
+        "youden": 0.306615
+      },
+      {
+        "threshold": 0.8973,
+        "fpr": 0.04375,
+        "tpr": 0.357664,
+        "specificity": 0.95625,
+        "youden": 0.313914
+      },
+      {
+        "threshold": 0.8968,
+        "fpr": 0.04375,
+        "tpr": 0.364964,
+        "specificity": 0.95625,
+        "youden": 0.321214
+      },
+      {
+        "threshold": 0.8967,
+        "fpr": 0.04375,
+        "tpr": 0.372263,
+        "specificity": 0.95625,
+        "youden": 0.328513
+      },
+      {
+        "threshold": 0.8966,
+        "fpr": 0.04375,
+        "tpr": 0.379562,
+        "specificity": 0.95625,
+        "youden": 0.335812
+      },
+      {
+        "threshold": 0.8965,
+        "fpr": 0.04375,
+        "tpr": 0.386861,
+        "specificity": 0.95625,
+        "youden": 0.343111
+      },
+      {
+        "threshold": 0.8955,
+        "fpr": 0.04375,
+        "tpr": 0.394161,
+        "specificity": 0.95625,
+        "youden": 0.350411
+      },
+      {
+        "threshold": 0.8913,
+        "fpr": 0.04375,
+        "tpr": 0.40146,
+        "specificity": 0.95625,
+        "youden": 0.35771
+      },
+      {
+        "threshold": 0.8903,
+        "fpr": 0.04375,
+        "tpr": 0.408759,
+        "specificity": 0.95625,
+        "youden": 0.365009
+      },
+      {
+        "threshold": 0.8898,
+        "fpr": 0.04375,
+        "tpr": 0.416058,
+        "specificity": 0.95625,
+        "youden": 0.372308
+      },
+      {
+        "threshold": 0.8894,
+        "fpr": 0.04375,
+        "tpr": 0.423358,
+        "specificity": 0.95625,
+        "youden": 0.379608
+      },
+      {
+        "threshold": 0.8892,
+        "fpr": 0.04375,
+        "tpr": 0.430657,
+        "specificity": 0.95625,
+        "youden": 0.386907
+      },
+      {
+        "threshold": 0.8887,
+        "fpr": 0.05,
+        "tpr": 0.437956,
+        "specificity": 0.95,
+        "youden": 0.387956
+      },
+      {
+        "threshold": 0.8879,
+        "fpr": 0.05,
+        "tpr": 0.445255,
+        "specificity": 0.95,
+        "youden": 0.395255
+      },
+      {
+        "threshold": 0.8878,
+        "fpr": 0.05,
+        "tpr": 0.452555,
+        "specificity": 0.95,
+        "youden": 0.402555
+      },
+      {
+        "threshold": 0.8876,
+        "fpr": 0.05,
+        "tpr": 0.467153,
+        "specificity": 0.95,
+        "youden": 0.417153
+      },
+      {
+        "threshold": 0.8875,
+        "fpr": 0.05,
+        "tpr": 0.474453,
+        "specificity": 0.95,
+        "youden": 0.424453
+      },
+      {
+        "threshold": 0.8874,
+        "fpr": 0.05,
+        "tpr": 0.481752,
+        "specificity": 0.95,
+        "youden": 0.431752
+      },
+      {
+        "threshold": 0.8861,
+        "fpr": 0.05625,
+        "tpr": 0.481752,
+        "specificity": 0.94375,
+        "youden": 0.425502
+      },
+      {
+        "threshold": 0.8859,
+        "fpr": 0.05625,
+        "tpr": 0.489051,
+        "specificity": 0.94375,
+        "youden": 0.432801
+      },
+      {
+        "threshold": 0.8858,
+        "fpr": 0.05625,
+        "tpr": 0.49635,
+        "specificity": 0.94375,
+        "youden": 0.4401
+      },
+      {
+        "threshold": 0.8855,
+        "fpr": 0.0625,
+        "tpr": 0.49635,
+        "specificity": 0.9375,
+        "youden": 0.43385
+      },
+      {
+        "threshold": 0.8853,
+        "fpr": 0.06875,
+        "tpr": 0.49635,
+        "specificity": 0.93125,
+        "youden": 0.4276
+      },
+      {
+        "threshold": 0.8843,
+        "fpr": 0.06875,
+        "tpr": 0.50365,
+        "specificity": 0.93125,
+        "youden": 0.4349
+      },
+      {
+        "threshold": 0.8841,
+        "fpr": 0.06875,
+        "tpr": 0.510949,
+        "specificity": 0.93125,
+        "youden": 0.442199
+      },
+      {
+        "threshold": 0.8832,
+        "fpr": 0.06875,
+        "tpr": 0.518248,
+        "specificity": 0.93125,
+        "youden": 0.449498
+      },
+      {
+        "threshold": 0.8804,
+        "fpr": 0.06875,
+        "tpr": 0.525547,
+        "specificity": 0.93125,
+        "youden": 0.456797
+      },
+      {
+        "threshold": 0.8802,
+        "fpr": 0.06875,
+        "tpr": 0.532847,
+        "specificity": 0.93125,
+        "youden": 0.464097
+      },
+      {
+        "threshold": 0.8794,
+        "fpr": 0.06875,
+        "tpr": 0.540146,
+        "specificity": 0.93125,
+        "youden": 0.471396
+      },
+      {
+        "threshold": 0.8791,
+        "fpr": 0.06875,
+        "tpr": 0.547445,
+        "specificity": 0.93125,
+        "youden": 0.478695
+      },
+      {
+        "threshold": 0.875,
+        "fpr": 0.075,
+        "tpr": 0.547445,
+        "specificity": 0.925,
+        "youden": 0.472445
+      },
+      {
+        "threshold": 0.8733,
+        "fpr": 0.075,
+        "tpr": 0.554745,
+        "specificity": 0.925,
+        "youden": 0.479745
+      },
+      {
+        "threshold": 0.8718,
+        "fpr": 0.08125,
+        "tpr": 0.554745,
+        "specificity": 0.91875,
+        "youden": 0.473495
+      },
+      {
+        "threshold": 0.8707,
+        "fpr": 0.08125,
+        "tpr": 0.562044,
+        "specificity": 0.91875,
+        "youden": 0.480794
+      },
+      {
+        "threshold": 0.8682,
+        "fpr": 0.08125,
+        "tpr": 0.569343,
+        "specificity": 0.91875,
+        "youden": 0.488093
+      },
+      {
+        "threshold": 0.8652,
+        "fpr": 0.0875,
+        "tpr": 0.569343,
+        "specificity": 0.9125,
+        "youden": 0.481843
+      },
+      {
+        "threshold": 0.8645,
+        "fpr": 0.0875,
+        "tpr": 0.576642,
+        "specificity": 0.9125,
+        "youden": 0.489142
+      },
+      {
+        "threshold": 0.8635,
+        "fpr": 0.0875,
+        "tpr": 0.583942,
+        "specificity": 0.9125,
+        "youden": 0.496442
+      },
+      {
+        "threshold": 0.8622,
+        "fpr": 0.09375,
+        "tpr": 0.583942,
+        "specificity": 0.90625,
+        "youden": 0.490192
+      },
+      {
+        "threshold": 0.8591,
+        "fpr": 0.09375,
+        "tpr": 0.591241,
+        "specificity": 0.90625,
+        "youden": 0.497491
+      },
+      {
+        "threshold": 0.8585,
+        "fpr": 0.1,
+        "tpr": 0.591241,
+        "specificity": 0.9,
+        "youden": 0.491241
+      },
+      {
+        "threshold": 0.8584,
+        "fpr": 0.10625,
+        "tpr": 0.591241,
+        "specificity": 0.89375,
+        "youden": 0.484991
+      },
+      {
+        "threshold": 0.8564,
+        "fpr": 0.1125,
+        "tpr": 0.591241,
+        "specificity": 0.8875,
+        "youden": 0.478741
+      },
+      {
+        "threshold": 0.8558,
+        "fpr": 0.1125,
+        "tpr": 0.59854,
+        "specificity": 0.8875,
+        "youden": 0.48604
+      },
+      {
+        "threshold": 0.8466,
+        "fpr": 0.1125,
+        "tpr": 0.605839,
+        "specificity": 0.8875,
+        "youden": 0.493339
+      },
+      {
+        "threshold": 0.8465,
+        "fpr": 0.1125,
+        "tpr": 0.613139,
+        "specificity": 0.8875,
+        "youden": 0.500639
+      },
+      {
+        "threshold": 0.8462,
+        "fpr": 0.1125,
+        "tpr": 0.620438,
+        "specificity": 0.8875,
+        "youden": 0.507938
+      },
+      {
+        "threshold": 0.8376,
+        "fpr": 0.1125,
+        "tpr": 0.627737,
+        "specificity": 0.8875,
+        "youden": 0.515237
+      },
+      {
+        "threshold": 0.8363,
+        "fpr": 0.11875,
+        "tpr": 0.627737,
+        "specificity": 0.88125,
+        "youden": 0.508987
+      },
+      {
+        "threshold": 0.8351,
+        "fpr": 0.11875,
+        "tpr": 0.635036,
+        "specificity": 0.88125,
+        "youden": 0.516286
+      },
+      {
+        "threshold": 0.8333,
+        "fpr": 0.125,
+        "tpr": 0.635036,
+        "specificity": 0.875,
+        "youden": 0.510036
+      },
+      {
+        "threshold": 0.8331,
+        "fpr": 0.125,
+        "tpr": 0.642336,
+        "specificity": 0.875,
+        "youden": 0.517336
+      },
+      {
+        "threshold": 0.8328,
+        "fpr": 0.13125,
+        "tpr": 0.642336,
+        "specificity": 0.86875,
+        "youden": 0.511086
+      },
+      {
+        "threshold": 0.8293,
+        "fpr": 0.1375,
+        "tpr": 0.642336,
+        "specificity": 0.8625,
+        "youden": 0.504836
+      },
+      {
+        "threshold": 0.8291,
+        "fpr": 0.1375,
+        "tpr": 0.649635,
+        "specificity": 0.8625,
+        "youden": 0.512135
+      },
+      {
+        "threshold": 0.829,
+        "fpr": 0.1375,
+        "tpr": 0.656934,
+        "specificity": 0.8625,
+        "youden": 0.519434
+      },
+      {
+        "threshold": 0.8277,
+        "fpr": 0.14375,
+        "tpr": 0.656934,
+        "specificity": 0.85625,
+        "youden": 0.513184
+      },
+      {
+        "threshold": 0.8235,
+        "fpr": 0.14375,
+        "tpr": 0.664234,
+        "specificity": 0.85625,
+        "youden": 0.520484
+      },
+      {
+        "threshold": 0.8229,
+        "fpr": 0.14375,
+        "tpr": 0.671533,
+        "specificity": 0.85625,
+        "youden": 0.527783
+      },
+      {
+        "threshold": 0.8212,
+        "fpr": 0.14375,
+        "tpr": 0.678832,
+        "specificity": 0.85625,
+        "youden": 0.535082
+      },
+      {
+        "threshold": 0.8196,
+        "fpr": 0.14375,
+        "tpr": 0.686131,
+        "specificity": 0.85625,
+        "youden": 0.542381
+      },
+      {
+        "threshold": 0.8188,
+        "fpr": 0.14375,
+        "tpr": 0.693431,
+        "specificity": 0.85625,
+        "youden": 0.549681
+      },
+      {
+        "threshold": 0.8179,
+        "fpr": 0.15,
+        "tpr": 0.693431,
+        "specificity": 0.85,
+        "youden": 0.543431
+      },
+      {
+        "threshold": 0.8169,
+        "fpr": 0.15,
+        "tpr": 0.70073,
+        "specificity": 0.85,
+        "youden": 0.55073
+      },
+      {
+        "threshold": 0.8145,
+        "fpr": 0.15625,
+        "tpr": 0.70073,
+        "specificity": 0.84375,
+        "youden": 0.54448
+      },
+      {
+        "threshold": 0.809,
+        "fpr": 0.15625,
+        "tpr": 0.708029,
+        "specificity": 0.84375,
+        "youden": 0.551779
+      },
+      {
+        "threshold": 0.8068,
+        "fpr": 0.1625,
+        "tpr": 0.708029,
+        "specificity": 0.8375,
+        "youden": 0.545529
+      },
+      {
+        "threshold": 0.8055,
+        "fpr": 0.1625,
+        "tpr": 0.715328,
+        "specificity": 0.8375,
+        "youden": 0.552828
+      },
+      {
+        "threshold": 0.805,
+        "fpr": 0.16875,
+        "tpr": 0.715328,
+        "specificity": 0.83125,
+        "youden": 0.546578
+      },
+      {
+        "threshold": 0.8044,
+        "fpr": 0.16875,
+        "tpr": 0.722628,
+        "specificity": 0.83125,
+        "youden": 0.553878
+      },
+      {
+        "threshold": 0.8031,
+        "fpr": 0.175,
+        "tpr": 0.722628,
+        "specificity": 0.825,
+        "youden": 0.547628
+      },
+      {
+        "threshold": 0.801,
+        "fpr": 0.18125,
+        "tpr": 0.722628,
+        "specificity": 0.81875,
+        "youden": 0.541378
+      },
+      {
+        "threshold": 0.8006,
+        "fpr": 0.18125,
+        "tpr": 0.729927,
+        "specificity": 0.81875,
+        "youden": 0.548677
+      },
+      {
+        "threshold": 0.7957,
+        "fpr": 0.18125,
+        "tpr": 0.737226,
+        "specificity": 0.81875,
+        "youden": 0.555976
+      },
+      {
+        "threshold": 0.7938,
+        "fpr": 0.1875,
+        "tpr": 0.737226,
+        "specificity": 0.8125,
+        "youden": 0.549726
+      },
+      {
+        "threshold": 0.79,
+        "fpr": 0.19375,
+        "tpr": 0.737226,
+        "specificity": 0.80625,
+        "youden": 0.543476
+      },
+      {
+        "threshold": 0.7892,
+        "fpr": 0.2,
+        "tpr": 0.737226,
+        "specificity": 0.8,
+        "youden": 0.537226
+      },
+      {
+        "threshold": 0.7789,
+        "fpr": 0.2,
+        "tpr": 0.744526,
+        "specificity": 0.8,
+        "youden": 0.544526
+      },
+      {
+        "threshold": 0.7786,
+        "fpr": 0.20625,
+        "tpr": 0.744526,
+        "specificity": 0.79375,
+        "youden": 0.538276
+      },
+      {
+        "threshold": 0.7763,
+        "fpr": 0.2125,
+        "tpr": 0.744526,
+        "specificity": 0.7875,
+        "youden": 0.532026
+      },
+      {
+        "threshold": 0.7726,
+        "fpr": 0.21875,
+        "tpr": 0.744526,
+        "specificity": 0.78125,
+        "youden": 0.525776
+      },
+      {
+        "threshold": 0.7637,
+        "fpr": 0.225,
+        "tpr": 0.744526,
+        "specificity": 0.775,
+        "youden": 0.519526
+      },
+      {
+        "threshold": 0.76,
+        "fpr": 0.225,
+        "tpr": 0.751825,
+        "specificity": 0.775,
+        "youden": 0.526825
+      },
+      {
+        "threshold": 0.7573,
+        "fpr": 0.225,
+        "tpr": 0.759124,
+        "specificity": 0.775,
+        "youden": 0.534124
+      },
+      {
+        "threshold": 0.7551,
+        "fpr": 0.23125,
+        "tpr": 0.759124,
+        "specificity": 0.76875,
+        "youden": 0.527874
+      },
+      {
+        "threshold": 0.7519,
+        "fpr": 0.2375,
+        "tpr": 0.759124,
+        "specificity": 0.7625,
+        "youden": 0.521624
+      },
+      {
+        "threshold": 0.7499,
+        "fpr": 0.2375,
+        "tpr": 0.766423,
+        "specificity": 0.7625,
+        "youden": 0.528923
+      },
+      {
+        "threshold": 0.7495,
+        "fpr": 0.24375,
+        "tpr": 0.766423,
+        "specificity": 0.75625,
+        "youden": 0.522673
+      },
+      {
+        "threshold": 0.7465,
+        "fpr": 0.24375,
+        "tpr": 0.773723,
+        "specificity": 0.75625,
+        "youden": 0.529973
+      },
+      {
+        "threshold": 0.7464,
+        "fpr": 0.25,
+        "tpr": 0.773723,
+        "specificity": 0.75,
+        "youden": 0.523723
+      },
+      {
+        "threshold": 0.7443,
+        "fpr": 0.25625,
+        "tpr": 0.773723,
+        "specificity": 0.74375,
+        "youden": 0.517473
+      },
+      {
+        "threshold": 0.742,
+        "fpr": 0.25625,
+        "tpr": 0.781022,
+        "specificity": 0.74375,
+        "youden": 0.524772
+      },
+      {
+        "threshold": 0.7407,
+        "fpr": 0.25625,
+        "tpr": 0.788321,
+        "specificity": 0.74375,
+        "youden": 0.532071
+      },
+      {
+        "threshold": 0.7364,
+        "fpr": 0.2625,
+        "tpr": 0.788321,
+        "specificity": 0.7375,
+        "youden": 0.525821
+      },
+      {
+        "threshold": 0.7305,
+        "fpr": 0.26875,
+        "tpr": 0.788321,
+        "specificity": 0.73125,
+        "youden": 0.519571
+      },
+      {
+        "threshold": 0.7284,
+        "fpr": 0.275,
+        "tpr": 0.788321,
+        "specificity": 0.725,
+        "youden": 0.513321
+      },
+      {
+        "threshold": 0.7251,
+        "fpr": 0.2875,
+        "tpr": 0.788321,
+        "specificity": 0.7125,
+        "youden": 0.500821
+      },
+      {
+        "threshold": 0.7243,
+        "fpr": 0.29375,
+        "tpr": 0.788321,
+        "specificity": 0.70625,
+        "youden": 0.494571
+      },
+      {
+        "threshold": 0.7232,
+        "fpr": 0.3,
+        "tpr": 0.788321,
+        "specificity": 0.7,
+        "youden": 0.488321
+      },
+      {
+        "threshold": 0.7162,
+        "fpr": 0.30625,
+        "tpr": 0.788321,
+        "specificity": 0.69375,
+        "youden": 0.482071
+      },
+      {
+        "threshold": 0.7132,
+        "fpr": 0.30625,
+        "tpr": 0.79562,
+        "specificity": 0.69375,
+        "youden": 0.48937
+      },
+      {
+        "threshold": 0.7092,
+        "fpr": 0.30625,
+        "tpr": 0.80292,
+        "specificity": 0.69375,
+        "youden": 0.49667
+      },
+      {
+        "threshold": 0.7076,
+        "fpr": 0.3125,
+        "tpr": 0.80292,
+        "specificity": 0.6875,
+        "youden": 0.49042
+      },
+      {
+        "threshold": 0.7027,
+        "fpr": 0.3125,
+        "tpr": 0.810219,
+        "specificity": 0.6875,
+        "youden": 0.497719
+      },
+      {
+        "threshold": 0.7024,
+        "fpr": 0.31875,
+        "tpr": 0.810219,
+        "specificity": 0.68125,
+        "youden": 0.491469
+      },
+      {
+        "threshold": 0.7017,
+        "fpr": 0.325,
+        "tpr": 0.810219,
+        "specificity": 0.675,
+        "youden": 0.485219
+      },
+      {
+        "threshold": 0.7002,
+        "fpr": 0.33125,
+        "tpr": 0.810219,
+        "specificity": 0.66875,
+        "youden": 0.478969
+      },
+      {
+        "threshold": 0.6989,
+        "fpr": 0.33125,
+        "tpr": 0.817518,
+        "specificity": 0.66875,
+        "youden": 0.486268
+      },
+      {
+        "threshold": 0.6987,
+        "fpr": 0.3375,
+        "tpr": 0.817518,
+        "specificity": 0.6625,
+        "youden": 0.480018
+      },
+      {
+        "threshold": 0.6971,
+        "fpr": 0.3375,
+        "tpr": 0.824818,
+        "specificity": 0.6625,
+        "youden": 0.487318
+      },
+      {
+        "threshold": 0.6968,
+        "fpr": 0.34375,
+        "tpr": 0.824818,
+        "specificity": 0.65625,
+        "youden": 0.481068
+      },
+      {
+        "threshold": 0.6956,
+        "fpr": 0.34375,
+        "tpr": 0.832117,
+        "specificity": 0.65625,
+        "youden": 0.488367
+      },
+      {
+        "threshold": 0.6933,
+        "fpr": 0.35,
+        "tpr": 0.832117,
+        "specificity": 0.65,
+        "youden": 0.482117
+      },
+      {
+        "threshold": 0.6892,
+        "fpr": 0.35625,
+        "tpr": 0.832117,
+        "specificity": 0.64375,
+        "youden": 0.475867
+      },
+      {
+        "threshold": 0.6814,
+        "fpr": 0.3625,
+        "tpr": 0.832117,
+        "specificity": 0.6375,
+        "youden": 0.469617
+      },
+      {
+        "threshold": 0.6788,
+        "fpr": 0.36875,
+        "tpr": 0.832117,
+        "specificity": 0.63125,
+        "youden": 0.463367
+      },
+      {
+        "threshold": 0.6781,
+        "fpr": 0.36875,
+        "tpr": 0.839416,
+        "specificity": 0.63125,
+        "youden": 0.470666
+      },
+      {
+        "threshold": 0.6763,
+        "fpr": 0.375,
+        "tpr": 0.839416,
+        "specificity": 0.625,
+        "youden": 0.464416
+      },
+      {
+        "threshold": 0.676,
+        "fpr": 0.38125,
+        "tpr": 0.839416,
+        "specificity": 0.61875,
+        "youden": 0.458166
+      },
+      {
+        "threshold": 0.6743,
+        "fpr": 0.3875,
+        "tpr": 0.839416,
+        "specificity": 0.6125,
+        "youden": 0.451916
+      },
+      {
+        "threshold": 0.6729,
+        "fpr": 0.39375,
+        "tpr": 0.839416,
+        "specificity": 0.60625,
+        "youden": 0.445666
+      },
+      {
+        "threshold": 0.6715,
+        "fpr": 0.39375,
+        "tpr": 0.846715,
+        "specificity": 0.60625,
+        "youden": 0.452965
+      },
+      {
+        "threshold": 0.6712,
+        "fpr": 0.4,
+        "tpr": 0.846715,
+        "specificity": 0.6,
+        "youden": 0.446715
+      },
+      {
+        "threshold": 0.6605,
+        "fpr": 0.40625,
+        "tpr": 0.846715,
+        "specificity": 0.59375,
+        "youden": 0.440465
+      },
+      {
+        "threshold": 0.6574,
+        "fpr": 0.40625,
+        "tpr": 0.854015,
+        "specificity": 0.59375,
+        "youden": 0.447765
+      },
+      {
+        "threshold": 0.657,
+        "fpr": 0.4125,
+        "tpr": 0.854015,
+        "specificity": 0.5875,
+        "youden": 0.441515
+      },
+      {
+        "threshold": 0.6523,
+        "fpr": 0.41875,
+        "tpr": 0.854015,
+        "specificity": 0.58125,
+        "youden": 0.435265
+      },
+      {
+        "threshold": 0.6465,
+        "fpr": 0.425,
+        "tpr": 0.854015,
+        "specificity": 0.575,
+        "youden": 0.429015
+      },
+      {
+        "threshold": 0.6444,
+        "fpr": 0.425,
+        "tpr": 0.861314,
+        "specificity": 0.575,
+        "youden": 0.436314
+      },
+      {
+        "threshold": 0.6389,
+        "fpr": 0.43125,
+        "tpr": 0.861314,
+        "specificity": 0.56875,
+        "youden": 0.430064
+      },
+      {
+        "threshold": 0.6359,
+        "fpr": 0.4375,
+        "tpr": 0.861314,
+        "specificity": 0.5625,
+        "youden": 0.423814
+      },
+      {
+        "threshold": 0.6357,
+        "fpr": 0.44375,
+        "tpr": 0.861314,
+        "specificity": 0.55625,
+        "youden": 0.417564
+      },
+      {
+        "threshold": 0.6322,
+        "fpr": 0.45,
+        "tpr": 0.861314,
+        "specificity": 0.55,
+        "youden": 0.411314
+      },
+      {
+        "threshold": 0.6243,
+        "fpr": 0.45,
+        "tpr": 0.868613,
+        "specificity": 0.55,
+        "youden": 0.418613
+      },
+      {
+        "threshold": 0.6185,
+        "fpr": 0.45625,
+        "tpr": 0.868613,
+        "specificity": 0.54375,
+        "youden": 0.412363
+      },
+      {
+        "threshold": 0.6182,
+        "fpr": 0.45625,
+        "tpr": 0.875912,
+        "specificity": 0.54375,
+        "youden": 0.419662
+      },
+      {
+        "threshold": 0.6174,
+        "fpr": 0.4625,
+        "tpr": 0.875912,
+        "specificity": 0.5375,
+        "youden": 0.413412
+      },
+      {
+        "threshold": 0.617,
+        "fpr": 0.46875,
+        "tpr": 0.875912,
+        "specificity": 0.53125,
+        "youden": 0.407162
+      },
+      {
+        "threshold": 0.6085,
+        "fpr": 0.46875,
+        "tpr": 0.883212,
+        "specificity": 0.53125,
+        "youden": 0.414462
+      },
+      {
+        "threshold": 0.5945,
+        "fpr": 0.475,
+        "tpr": 0.883212,
+        "specificity": 0.525,
+        "youden": 0.408212
+      },
+      {
+        "threshold": 0.5909,
+        "fpr": 0.475,
+        "tpr": 0.890511,
+        "specificity": 0.525,
+        "youden": 0.415511
+      },
+      {
+        "threshold": 0.5893,
+        "fpr": 0.48125,
+        "tpr": 0.890511,
+        "specificity": 0.51875,
+        "youden": 0.409261
+      },
+      {
+        "threshold": 0.5891,
+        "fpr": 0.4875,
+        "tpr": 0.890511,
+        "specificity": 0.5125,
+        "youden": 0.403011
+      },
+      {
+        "threshold": 0.5888,
+        "fpr": 0.4875,
+        "tpr": 0.89781,
+        "specificity": 0.5125,
+        "youden": 0.41031
+      },
+      {
+        "threshold": 0.5866,
+        "fpr": 0.4875,
+        "tpr": 0.905109,
+        "specificity": 0.5125,
+        "youden": 0.417609
+      },
+      {
+        "threshold": 0.5864,
+        "fpr": 0.4875,
+        "tpr": 0.912409,
+        "specificity": 0.5125,
+        "youden": 0.424909
+      },
+      {
+        "threshold": 0.5863,
+        "fpr": 0.4875,
+        "tpr": 0.919708,
+        "specificity": 0.5125,
+        "youden": 0.432208
+      },
+      {
+        "threshold": 0.585,
+        "fpr": 0.4875,
+        "tpr": 0.927007,
+        "specificity": 0.5125,
+        "youden": 0.439507
+      },
+      {
+        "threshold": 0.5822,
+        "fpr": 0.49375,
+        "tpr": 0.927007,
+        "specificity": 0.50625,
+        "youden": 0.433257
+      },
+      {
+        "threshold": 0.5796,
+        "fpr": 0.5,
+        "tpr": 0.927007,
+        "specificity": 0.5,
+        "youden": 0.427007
+      },
+      {
+        "threshold": 0.5768,
+        "fpr": 0.5,
+        "tpr": 0.934307,
+        "specificity": 0.5,
+        "youden": 0.434307
+      },
+      {
+        "threshold": 0.5613,
+        "fpr": 0.5,
+        "tpr": 0.941606,
+        "specificity": 0.5,
+        "youden": 0.441606
+      },
+      {
+        "threshold": 0.5571,
+        "fpr": 0.50625,
+        "tpr": 0.941606,
+        "specificity": 0.49375,
+        "youden": 0.435356
+      },
+      {
+        "threshold": 0.5556,
+        "fpr": 0.50625,
+        "tpr": 0.948905,
+        "specificity": 0.49375,
+        "youden": 0.442655
+      },
+      {
+        "threshold": 0.544,
+        "fpr": 0.5125,
+        "tpr": 0.948905,
+        "specificity": 0.4875,
+        "youden": 0.436405
+      },
+      {
+        "threshold": 0.5433,
+        "fpr": 0.51875,
+        "tpr": 0.948905,
+        "specificity": 0.48125,
+        "youden": 0.430155
+      },
+      {
+        "threshold": 0.5388,
+        "fpr": 0.525,
+        "tpr": 0.948905,
+        "specificity": 0.475,
+        "youden": 0.423905
+      },
+      {
+        "threshold": 0.5203,
+        "fpr": 0.525,
+        "tpr": 0.956204,
+        "specificity": 0.475,
+        "youden": 0.431204
+      },
+      {
+        "threshold": 0.5194,
+        "fpr": 0.525,
+        "tpr": 0.963504,
+        "specificity": 0.475,
+        "youden": 0.438504
+      },
+      {
+        "threshold": 0.5188,
+        "fpr": 0.53125,
+        "tpr": 0.963504,
+        "specificity": 0.46875,
+        "youden": 0.432254
+      },
+      {
+        "threshold": 0.5039,
+        "fpr": 0.5375,
+        "tpr": 0.963504,
+        "specificity": 0.4625,
+        "youden": 0.426004
+      },
+      {
+        "threshold": 0.4945,
+        "fpr": 0.54375,
+        "tpr": 0.963504,
+        "specificity": 0.45625,
+        "youden": 0.419754
+      },
+      {
+        "threshold": 0.4915,
+        "fpr": 0.55,
+        "tpr": 0.963504,
+        "specificity": 0.45,
+        "youden": 0.413504
+      },
+      {
+        "threshold": 0.477,
+        "fpr": 0.55625,
+        "tpr": 0.963504,
+        "specificity": 0.44375,
+        "youden": 0.407254
+      },
+      {
+        "threshold": 0.4762,
+        "fpr": 0.55625,
+        "tpr": 0.970803,
+        "specificity": 0.44375,
+        "youden": 0.414553
+      },
+      {
+        "threshold": 0.4676,
+        "fpr": 0.56875,
+        "tpr": 0.970803,
+        "specificity": 0.43125,
+        "youden": 0.402053
+      },
+      {
+        "threshold": 0.4659,
+        "fpr": 0.575,
+        "tpr": 0.970803,
+        "specificity": 0.425,
+        "youden": 0.395803
+      },
+      {
+        "threshold": 0.4616,
+        "fpr": 0.58125,
+        "tpr": 0.970803,
+        "specificity": 0.41875,
+        "youden": 0.389553
+      },
+      {
+        "threshold": 0.4445,
+        "fpr": 0.5875,
+        "tpr": 0.970803,
+        "specificity": 0.4125,
+        "youden": 0.383303
+      },
+      {
+        "threshold": 0.4418,
+        "fpr": 0.59375,
+        "tpr": 0.970803,
+        "specificity": 0.40625,
+        "youden": 0.377053
+      },
+      {
+        "threshold": 0.4415,
+        "fpr": 0.6,
+        "tpr": 0.970803,
+        "specificity": 0.4,
+        "youden": 0.370803
+      },
+      {
+        "threshold": 0.4397,
+        "fpr": 0.60625,
+        "tpr": 0.970803,
+        "specificity": 0.39375,
+        "youden": 0.364553
+      },
+      {
+        "threshold": 0.4367,
+        "fpr": 0.6125,
+        "tpr": 0.970803,
+        "specificity": 0.3875,
+        "youden": 0.358303
+      },
+      {
+        "threshold": 0.4363,
+        "fpr": 0.61875,
+        "tpr": 0.970803,
+        "specificity": 0.38125,
+        "youden": 0.352053
+      },
+      {
+        "threshold": 0.4286,
+        "fpr": 0.625,
+        "tpr": 0.970803,
+        "specificity": 0.375,
+        "youden": 0.345803
+      },
+      {
+        "threshold": 0.4278,
+        "fpr": 0.625,
+        "tpr": 0.978102,
+        "specificity": 0.375,
+        "youden": 0.353102
+      },
+      {
+        "threshold": 0.4171,
+        "fpr": 0.63125,
+        "tpr": 0.978102,
+        "specificity": 0.36875,
+        "youden": 0.346852
+      },
+      {
+        "threshold": 0.4117,
+        "fpr": 0.6375,
+        "tpr": 0.978102,
+        "specificity": 0.3625,
+        "youden": 0.340602
+      },
+      {
+        "threshold": 0.3919,
+        "fpr": 0.64375,
+        "tpr": 0.978102,
+        "specificity": 0.35625,
+        "youden": 0.334352
+      },
+      {
+        "threshold": 0.387,
+        "fpr": 0.65,
+        "tpr": 0.978102,
+        "specificity": 0.35,
+        "youden": 0.328102
+      },
+      {
+        "threshold": 0.3864,
+        "fpr": 0.65625,
+        "tpr": 0.978102,
+        "specificity": 0.34375,
+        "youden": 0.321852
+      },
+      {
+        "threshold": 0.3853,
+        "fpr": 0.6625,
+        "tpr": 0.978102,
+        "specificity": 0.3375,
+        "youden": 0.315602
+      },
+      {
+        "threshold": 0.3684,
+        "fpr": 0.66875,
+        "tpr": 0.978102,
+        "specificity": 0.33125,
+        "youden": 0.309352
+      },
+      {
+        "threshold": 0.3432,
+        "fpr": 0.675,
+        "tpr": 0.978102,
+        "specificity": 0.325,
+        "youden": 0.303102
+      },
+      {
+        "threshold": 0.3386,
+        "fpr": 0.68125,
+        "tpr": 0.978102,
+        "specificity": 0.31875,
+        "youden": 0.296852
+      },
+      {
+        "threshold": 0.3385,
+        "fpr": 0.6875,
+        "tpr": 0.978102,
+        "specificity": 0.3125,
+        "youden": 0.290602
+      },
+      {
+        "threshold": 0.3377,
+        "fpr": 0.6875,
+        "tpr": 0.985401,
+        "specificity": 0.3125,
+        "youden": 0.297901
+      },
+      {
+        "threshold": 0.3281,
+        "fpr": 0.69375,
+        "tpr": 0.985401,
+        "specificity": 0.30625,
+        "youden": 0.291651
+      },
+      {
+        "threshold": 0.3155,
+        "fpr": 0.7,
+        "tpr": 0.985401,
+        "specificity": 0.3,
+        "youden": 0.285401
+      },
+      {
+        "threshold": 0.2681,
+        "fpr": 0.70625,
+        "tpr": 0.985401,
+        "specificity": 0.29375,
+        "youden": 0.279151
+      },
+      {
+        "threshold": 0.2654,
+        "fpr": 0.7125,
+        "tpr": 0.985401,
+        "specificity": 0.2875,
+        "youden": 0.272901
+      },
+      {
+        "threshold": 0.256,
+        "fpr": 0.71875,
+        "tpr": 0.985401,
+        "specificity": 0.28125,
+        "youden": 0.266651
+      },
+      {
+        "threshold": 0.2335,
+        "fpr": 0.725,
+        "tpr": 0.985401,
+        "specificity": 0.275,
+        "youden": 0.260401
+      },
+      {
+        "threshold": 0.217,
+        "fpr": 0.725,
+        "tpr": 0.992701,
+        "specificity": 0.275,
+        "youden": 0.267701
+      },
+      {
+        "threshold": 0.1912,
+        "fpr": 0.73125,
+        "tpr": 0.992701,
+        "specificity": 0.26875,
+        "youden": 0.261451
+      },
+      {
+        "threshold": 0.1543,
+        "fpr": 0.7375,
+        "tpr": 0.992701,
+        "specificity": 0.2625,
+        "youden": 0.255201
+      },
+      {
+        "threshold": 0.1449,
+        "fpr": 0.74375,
+        "tpr": 0.992701,
+        "specificity": 0.25625,
+        "youden": 0.248951
+      },
+      {
+        "threshold": 0.14,
+        "fpr": 0.75,
+        "tpr": 0.992701,
+        "specificity": 0.25,
+        "youden": 0.242701
+      },
+      {
+        "threshold": 0.1357,
+        "fpr": 0.75625,
+        "tpr": 0.992701,
+        "specificity": 0.24375,
+        "youden": 0.236451
+      },
+      {
+        "threshold": 0.1323,
+        "fpr": 0.7625,
+        "tpr": 0.992701,
+        "specificity": 0.2375,
+        "youden": 0.230201
+      },
+      {
+        "threshold": 0.1309,
+        "fpr": 0.76875,
+        "tpr": 0.992701,
+        "specificity": 0.23125,
+        "youden": 0.223951
+      },
+      {
+        "threshold": 0.0927,
+        "fpr": 0.775,
+        "tpr": 0.992701,
+        "specificity": 0.225,
+        "youden": 0.217701
+      },
+      {
+        "threshold": 0.0922,
+        "fpr": 0.78125,
+        "tpr": 0.992701,
+        "specificity": 0.21875,
+        "youden": 0.211451
+      },
+      {
+        "threshold": 0.0909,
+        "fpr": 0.7875,
+        "tpr": 0.992701,
+        "specificity": 0.2125,
+        "youden": 0.205201
+      },
+      {
+        "threshold": 0.0892,
+        "fpr": 0.79375,
+        "tpr": 0.992701,
+        "specificity": 0.20625,
+        "youden": 0.198951
+      },
+      {
+        "threshold": 0.0799,
+        "fpr": 0.8,
+        "tpr": 0.992701,
+        "specificity": 0.2,
+        "youden": 0.192701
+      },
+      {
+        "threshold": 0.0795,
+        "fpr": 0.80625,
+        "tpr": 0.992701,
+        "specificity": 0.19375,
+        "youden": 0.186451
+      },
+      {
+        "threshold": 0.0773,
+        "fpr": 0.8125,
+        "tpr": 0.992701,
+        "specificity": 0.1875,
+        "youden": 0.180201
+      },
+      {
+        "threshold": 0.077,
+        "fpr": 0.81875,
+        "tpr": 0.992701,
+        "specificity": 0.18125,
+        "youden": 0.173951
+      },
+      {
+        "threshold": 0.0637,
+        "fpr": 0.825,
+        "tpr": 0.992701,
+        "specificity": 0.175,
+        "youden": 0.167701
+      },
+      {
+        "threshold": 0.0,
+        "fpr": 1.0,
+        "tpr": 1.0,
+        "specificity": 0.0,
+        "youden": 0.0
+      },
+      {
+        "threshold": 0.0,
+        "fpr": 1.0,
+        "tpr": 1.0,
+        "specificity": 0.0,
+        "youden": 0.0
+      }
+    ]
+  },
+  "cohort_303_imputed": {
+    "n": 303,
+    "roc_auc": 0.851992,
+    "optimal_youden_threshold": 0.7957,
+    "optimal_youden_index": 0.564178,
+    "metrics_by_threshold": {
+      "optimal_youden": {
+        "threshold": 0.7957,
+        "N": 303,
+        "matrix": {
+          "A_TP": 103,
+          "B_FP": 29,
+          "C_FN": 36,
+          "D_TN": 135
+        },
+        "sensitivity_tpr": 0.741007,
+        "specificity_tnr": 0.823171,
+        "miss_rate_fnr": 0.258993,
+        "fall_out_fpr": 0.176829,
+        "precision_ppv": 0.780303,
+        "npv": 0.789474,
+        "fdr": 0.219697,
+        "false_omission_rate_for": 0.210526,
+        "prevalence": 0.458746,
+        "accuracy": 0.785479,
+        "misclassification_rate": 0.214521,
+        "youden_index": 0.564178,
+        "lr_plus": 4.190523,
+        "lr_minus": 0.314628,
+        "dor": 13.318966,
+        "prevalence_adjusted": {
+          "prevalence_12pct": {
+            "prevalence": 0.12,
+            "adjusted_ppv": 0.363639,
+            "adjusted_npv": 0.958861
+          },
+          "prevalence_20pct": {
+            "prevalence": 0.2,
+            "adjusted_ppv": 0.511631,
+            "adjusted_npv": 0.927079
+          }
+        }
+      },
+      "cutoff_0_50": {
+        "threshold": 0.5,
+        "N": 303,
+        "matrix": {
+          "A_TP": 134,
+          "B_FP": 87,
+          "C_FN": 5,
+          "D_TN": 77
+        },
+        "sensitivity_tpr": 0.964029,
+        "specificity_tnr": 0.469512,
+        "miss_rate_fnr": 0.035971,
+        "fall_out_fpr": 0.530488,
+        "precision_ppv": 0.606335,
+        "npv": 0.939024,
+        "fdr": 0.393665,
+        "false_omission_rate_for": 0.060976,
+        "prevalence": 0.458746,
+        "accuracy": 0.69637,
+        "misclassification_rate": 0.30363,
+        "youden_index": 0.433541,
+        "lr_plus": 1.81725,
+        "lr_minus": 0.076614,
+        "dor": 23.71954,
+        "prevalence_adjusted": {
+          "prevalence_12pct": {
+            "prevalence": 0.12,
+            "adjusted_ppv": 0.198594,
+            "adjusted_npv": 0.989661
+          },
+          "prevalence_20pct": {
+            "prevalence": 0.2,
+            "adjusted_ppv": 0.31239,
+            "adjusted_npv": 0.981206
+          }
+        }
+      },
+      "cutoff_0_65": {
+        "threshold": 0.65,
+        "N": 303,
+        "matrix": {
+          "A_TP": 119,
+          "B_FP": 67,
+          "C_FN": 20,
+          "D_TN": 97
+        },
+        "sensitivity_tpr": 0.856115,
+        "specificity_tnr": 0.591463,
+        "miss_rate_fnr": 0.143885,
+        "fall_out_fpr": 0.408537,
+        "precision_ppv": 0.639785,
+        "npv": 0.82906,
+        "fdr": 0.360215,
+        "false_omission_rate_for": 0.17094,
+        "prevalence": 0.458746,
+        "accuracy": 0.712871,
+        "misclassification_rate": 0.287129,
+        "youden_index": 0.447579,
+        "lr_plus": 2.095565,
+        "lr_minus": 0.243269,
+        "dor": 8.614179,
+        "prevalence_adjusted": {
+          "prevalence_12pct": {
+            "prevalence": 0.12,
+            "adjusted_ppv": 0.222249,
+            "adjusted_npv": 0.967892
+          },
+          "prevalence_20pct": {
+            "prevalence": 0.2,
+            "adjusted_ppv": 0.343785,
+            "adjusted_npv": 0.942669
+          }
+        }
+      },
+      "cutoff_0_75": {
+        "threshold": 0.75,
+        "N": 303,
+        "matrix": {
+          "A_TP": 106,
+          "B_FP": 38,
+          "C_FN": 33,
+          "D_TN": 126
+        },
+        "sensitivity_tpr": 0.76259,
+        "specificity_tnr": 0.768293,
+        "miss_rate_fnr": 0.23741,
+        "fall_out_fpr": 0.231707,
+        "precision_ppv": 0.736111,
+        "npv": 0.792453,
+        "fdr": 0.263889,
+        "false_omission_rate_for": 0.207547,
+        "prevalence": 0.458746,
+        "accuracy": 0.765677,
+        "misclassification_rate": 0.234323,
+        "youden_index": 0.530883,
+        "lr_plus": 3.291178,
+        "lr_minus": 0.30901,
+        "dor": 10.650718,
+        "prevalence_adjusted": {
+          "prevalence_12pct": {
+            "prevalence": 0.12,
+            "adjusted_ppv": 0.309772,
+            "adjusted_npv": 0.959566
+          },
+          "prevalence_20pct": {
+            "prevalence": 0.2,
+            "adjusted_ppv": 0.451392,
+            "adjusted_npv": 0.928287
+          }
+        }
+      }
+    },
+    "roc_curve_points": [
+      {
+        "threshold": 1.01,
+        "fpr": 0.0,
+        "tpr": 0.0,
+        "specificity": 1.0,
+        "youden": 0.0
+      },
+      {
+        "threshold": 0.9687,
+        "fpr": 0.0,
+        "tpr": 0.007194,
+        "specificity": 1.0,
+        "youden": 0.007194
+      },
+      {
+        "threshold": 0.9686,
+        "fpr": 0.0,
+        "tpr": 0.014388,
+        "specificity": 1.0,
+        "youden": 0.014388
+      },
+      {
+        "threshold": 0.9649,
+        "fpr": 0.0,
+        "tpr": 0.021583,
+        "specificity": 1.0,
+        "youden": 0.021583
+      },
+      {
+        "threshold": 0.9586,
+        "fpr": 0.0,
+        "tpr": 0.028777,
+        "specificity": 1.0,
+        "youden": 0.028777
+      },
+      {
+        "threshold": 0.9577,
+        "fpr": 0.0,
+        "tpr": 0.035971,
+        "specificity": 1.0,
+        "youden": 0.035971
+      },
+      {
+        "threshold": 0.9571,
+        "fpr": 0.0,
+        "tpr": 0.043165,
+        "specificity": 1.0,
+        "youden": 0.043165
+      },
+      {
+        "threshold": 0.9564,
+        "fpr": 0.0,
+        "tpr": 0.05036,
+        "specificity": 1.0,
+        "youden": 0.05036
+      },
+      {
+        "threshold": 0.955,
+        "fpr": 0.0,
+        "tpr": 0.064748,
+        "specificity": 1.0,
+        "youden": 0.064748
+      },
+      {
+        "threshold": 0.9539,
+        "fpr": 0.0,
+        "tpr": 0.071942,
+        "specificity": 1.0,
+        "youden": 0.071942
+      },
+      {
+        "threshold": 0.9517,
+        "fpr": 0.0,
+        "tpr": 0.079137,
+        "specificity": 1.0,
+        "youden": 0.079137
+      },
+      {
+        "threshold": 0.9501,
+        "fpr": 0.0,
+        "tpr": 0.086331,
+        "specificity": 1.0,
+        "youden": 0.086331
+      },
+      {
+        "threshold": 0.9486,
+        "fpr": 0.0,
+        "tpr": 0.093525,
+        "specificity": 1.0,
+        "youden": 0.093525
+      },
+      {
+        "threshold": 0.9468,
+        "fpr": 0.0,
+        "tpr": 0.100719,
+        "specificity": 1.0,
+        "youden": 0.100719
+      },
+      {
+        "threshold": 0.9467,
+        "fpr": 0.0,
+        "tpr": 0.107914,
+        "specificity": 1.0,
+        "youden": 0.107914
+      },
+      {
+        "threshold": 0.9464,
+        "fpr": 0.0,
+        "tpr": 0.115108,
+        "specificity": 1.0,
+        "youden": 0.115108
+      },
+      {
+        "threshold": 0.9446,
+        "fpr": 0.0,
+        "tpr": 0.122302,
+        "specificity": 1.0,
+        "youden": 0.122302
+      },
+      {
+        "threshold": 0.9427,
+        "fpr": 0.0,
+        "tpr": 0.129496,
+        "specificity": 1.0,
+        "youden": 0.129496
+      },
+      {
+        "threshold": 0.9423,
+        "fpr": 0.0,
+        "tpr": 0.136691,
+        "specificity": 1.0,
+        "youden": 0.136691
+      },
+      {
+        "threshold": 0.9403,
+        "fpr": 0.006098,
+        "tpr": 0.136691,
+        "specificity": 0.993902,
+        "youden": 0.130593
+      },
+      {
+        "threshold": 0.9384,
+        "fpr": 0.006098,
+        "tpr": 0.143885,
+        "specificity": 0.993902,
+        "youden": 0.137787
+      },
+      {
+        "threshold": 0.9359,
+        "fpr": 0.006098,
+        "tpr": 0.151079,
+        "specificity": 0.993902,
+        "youden": 0.144982
+      },
+      {
+        "threshold": 0.9316,
+        "fpr": 0.006098,
+        "tpr": 0.158273,
+        "specificity": 0.993902,
+        "youden": 0.152176
+      },
+      {
+        "threshold": 0.9313,
+        "fpr": 0.006098,
+        "tpr": 0.165468,
+        "specificity": 0.993902,
+        "youden": 0.15937
+      },
+      {
+        "threshold": 0.9312,
+        "fpr": 0.006098,
+        "tpr": 0.172662,
+        "specificity": 0.993902,
+        "youden": 0.166564
+      },
+      {
+        "threshold": 0.9307,
+        "fpr": 0.006098,
+        "tpr": 0.179856,
+        "specificity": 0.993902,
+        "youden": 0.173759
+      },
+      {
+        "threshold": 0.9295,
+        "fpr": 0.006098,
+        "tpr": 0.18705,
+        "specificity": 0.993902,
+        "youden": 0.180953
+      },
+      {
+        "threshold": 0.9292,
+        "fpr": 0.006098,
+        "tpr": 0.194245,
+        "specificity": 0.993902,
+        "youden": 0.188147
+      },
+      {
+        "threshold": 0.9289,
+        "fpr": 0.012195,
+        "tpr": 0.194245,
+        "specificity": 0.987805,
+        "youden": 0.182049
+      },
+      {
+        "threshold": 0.9252,
+        "fpr": 0.012195,
+        "tpr": 0.201439,
+        "specificity": 0.987805,
+        "youden": 0.189244
+      },
+      {
+        "threshold": 0.9239,
+        "fpr": 0.012195,
+        "tpr": 0.208633,
+        "specificity": 0.987805,
+        "youden": 0.196438
+      },
+      {
+        "threshold": 0.9221,
+        "fpr": 0.012195,
+        "tpr": 0.215827,
+        "specificity": 0.987805,
+        "youden": 0.203632
+      },
+      {
+        "threshold": 0.9214,
+        "fpr": 0.012195,
+        "tpr": 0.223022,
+        "specificity": 0.987805,
+        "youden": 0.210826
+      },
+      {
+        "threshold": 0.9187,
+        "fpr": 0.018293,
+        "tpr": 0.223022,
+        "specificity": 0.981707,
+        "youden": 0.204729
+      },
+      {
+        "threshold": 0.9181,
+        "fpr": 0.02439,
+        "tpr": 0.223022,
+        "specificity": 0.97561,
+        "youden": 0.198631
+      },
+      {
+        "threshold": 0.9168,
+        "fpr": 0.02439,
+        "tpr": 0.230216,
+        "specificity": 0.97561,
+        "youden": 0.205826
+      },
+      {
+        "threshold": 0.9159,
+        "fpr": 0.030488,
+        "tpr": 0.230216,
+        "specificity": 0.969512,
+        "youden": 0.199728
+      },
+      {
+        "threshold": 0.9155,
+        "fpr": 0.030488,
+        "tpr": 0.23741,
+        "specificity": 0.969512,
+        "youden": 0.206922
+      },
+      {
+        "threshold": 0.9152,
+        "fpr": 0.030488,
+        "tpr": 0.244604,
+        "specificity": 0.969512,
+        "youden": 0.214117
+      },
+      {
+        "threshold": 0.9141,
+        "fpr": 0.030488,
+        "tpr": 0.251799,
+        "specificity": 0.969512,
+        "youden": 0.221311
+      },
+      {
+        "threshold": 0.9138,
+        "fpr": 0.030488,
+        "tpr": 0.258993,
+        "specificity": 0.969512,
+        "youden": 0.228505
+      },
+      {
+        "threshold": 0.9132,
+        "fpr": 0.030488,
+        "tpr": 0.266187,
+        "specificity": 0.969512,
+        "youden": 0.235699
+      },
+      {
+        "threshold": 0.9127,
+        "fpr": 0.030488,
+        "tpr": 0.273381,
+        "specificity": 0.969512,
+        "youden": 0.242893
+      },
+      {
+        "threshold": 0.9122,
+        "fpr": 0.030488,
+        "tpr": 0.280576,
+        "specificity": 0.969512,
+        "youden": 0.250088
+      },
+      {
+        "threshold": 0.9121,
+        "fpr": 0.030488,
+        "tpr": 0.28777,
+        "specificity": 0.969512,
+        "youden": 0.257282
+      },
+      {
+        "threshold": 0.9109,
+        "fpr": 0.030488,
+        "tpr": 0.294964,
+        "specificity": 0.969512,
+        "youden": 0.264476
+      },
+      {
+        "threshold": 0.9097,
+        "fpr": 0.030488,
+        "tpr": 0.302158,
+        "specificity": 0.969512,
+        "youden": 0.27167
+      },
+      {
+        "threshold": 0.9092,
+        "fpr": 0.030488,
+        "tpr": 0.309353,
+        "specificity": 0.969512,
+        "youden": 0.278865
+      },
+      {
+        "threshold": 0.9085,
+        "fpr": 0.030488,
+        "tpr": 0.316547,
+        "specificity": 0.969512,
+        "youden": 0.286059
+      },
+      {
+        "threshold": 0.9084,
+        "fpr": 0.036585,
+        "tpr": 0.316547,
+        "specificity": 0.963415,
+        "youden": 0.279961
+      },
+      {
+        "threshold": 0.9072,
+        "fpr": 0.036585,
+        "tpr": 0.323741,
+        "specificity": 0.963415,
+        "youden": 0.287156
+      },
+      {
+        "threshold": 0.9071,
+        "fpr": 0.036585,
+        "tpr": 0.330935,
+        "specificity": 0.963415,
+        "youden": 0.29435
+      },
+      {
+        "threshold": 0.8993,
+        "fpr": 0.036585,
+        "tpr": 0.338129,
+        "specificity": 0.963415,
+        "youden": 0.301544
+      },
+      {
+        "threshold": 0.8992,
+        "fpr": 0.042683,
+        "tpr": 0.338129,
+        "specificity": 0.957317,
+        "youden": 0.295447
+      },
+      {
+        "threshold": 0.8985,
+        "fpr": 0.042683,
+        "tpr": 0.345324,
+        "specificity": 0.957317,
+        "youden": 0.302641
+      },
+      {
+        "threshold": 0.8974,
+        "fpr": 0.042683,
+        "tpr": 0.352518,
+        "specificity": 0.957317,
+        "youden": 0.309835
+      },
+      {
+        "threshold": 0.8973,
+        "fpr": 0.042683,
+        "tpr": 0.359712,
+        "specificity": 0.957317,
+        "youden": 0.317029
+      },
+      {
+        "threshold": 0.8968,
+        "fpr": 0.042683,
+        "tpr": 0.366906,
+        "specificity": 0.957317,
+        "youden": 0.324224
+      },
+      {
+        "threshold": 0.8967,
+        "fpr": 0.042683,
+        "tpr": 0.374101,
+        "specificity": 0.957317,
+        "youden": 0.331418
+      },
+      {
+        "threshold": 0.8966,
+        "fpr": 0.042683,
+        "tpr": 0.381295,
+        "specificity": 0.957317,
+        "youden": 0.338612
+      },
+      {
+        "threshold": 0.8965,
+        "fpr": 0.042683,
+        "tpr": 0.388489,
+        "specificity": 0.957317,
+        "youden": 0.345806
+      },
+      {
+        "threshold": 0.8955,
+        "fpr": 0.042683,
+        "tpr": 0.395683,
+        "specificity": 0.957317,
+        "youden": 0.353001
+      },
+      {
+        "threshold": 0.8913,
+        "fpr": 0.042683,
+        "tpr": 0.402878,
+        "specificity": 0.957317,
+        "youden": 0.360195
+      },
+      {
+        "threshold": 0.8903,
+        "fpr": 0.042683,
+        "tpr": 0.410072,
+        "specificity": 0.957317,
+        "youden": 0.367389
+      },
+      {
+        "threshold": 0.8898,
+        "fpr": 0.042683,
+        "tpr": 0.417266,
+        "specificity": 0.957317,
+        "youden": 0.374583
+      },
+      {
+        "threshold": 0.8894,
+        "fpr": 0.042683,
+        "tpr": 0.42446,
+        "specificity": 0.957317,
+        "youden": 0.381778
+      },
+      {
+        "threshold": 0.8892,
+        "fpr": 0.042683,
+        "tpr": 0.431655,
+        "specificity": 0.957317,
+        "youden": 0.388972
+      },
+      {
+        "threshold": 0.8887,
+        "fpr": 0.04878,
+        "tpr": 0.438849,
+        "specificity": 0.95122,
+        "youden": 0.390068
+      },
+      {
+        "threshold": 0.8879,
+        "fpr": 0.04878,
+        "tpr": 0.446043,
+        "specificity": 0.95122,
+        "youden": 0.397263
+      },
+      {
+        "threshold": 0.8878,
+        "fpr": 0.04878,
+        "tpr": 0.453237,
+        "specificity": 0.95122,
+        "youden": 0.404457
+      },
+      {
+        "threshold": 0.8876,
+        "fpr": 0.04878,
+        "tpr": 0.467626,
+        "specificity": 0.95122,
+        "youden": 0.418845
+      },
+      {
+        "threshold": 0.8875,
+        "fpr": 0.04878,
+        "tpr": 0.47482,
+        "specificity": 0.95122,
+        "youden": 0.42604
+      },
+      {
+        "threshold": 0.8874,
+        "fpr": 0.04878,
+        "tpr": 0.482014,
+        "specificity": 0.95122,
+        "youden": 0.433234
+      },
+      {
+        "threshold": 0.8861,
+        "fpr": 0.054878,
+        "tpr": 0.482014,
+        "specificity": 0.945122,
+        "youden": 0.427136
+      },
+      {
+        "threshold": 0.8859,
+        "fpr": 0.054878,
+        "tpr": 0.489209,
+        "specificity": 0.945122,
+        "youden": 0.434331
+      },
+      {
+        "threshold": 0.8858,
+        "fpr": 0.054878,
+        "tpr": 0.496403,
+        "specificity": 0.945122,
+        "youden": 0.441525
+      },
+      {
+        "threshold": 0.8855,
+        "fpr": 0.060976,
+        "tpr": 0.496403,
+        "specificity": 0.939024,
+        "youden": 0.435427
+      },
+      {
+        "threshold": 0.8853,
+        "fpr": 0.067073,
+        "tpr": 0.496403,
+        "specificity": 0.932927,
+        "youden": 0.42933
+      },
+      {
+        "threshold": 0.8843,
+        "fpr": 0.067073,
+        "tpr": 0.503597,
+        "specificity": 0.932927,
+        "youden": 0.436524
+      },
+      {
+        "threshold": 0.8841,
+        "fpr": 0.067073,
+        "tpr": 0.510791,
+        "specificity": 0.932927,
+        "youden": 0.443718
+      },
+      {
+        "threshold": 0.8832,
+        "fpr": 0.067073,
+        "tpr": 0.517986,
+        "specificity": 0.932927,
+        "youden": 0.450912
+      },
+      {
+        "threshold": 0.8804,
+        "fpr": 0.067073,
+        "tpr": 0.52518,
+        "specificity": 0.932927,
+        "youden": 0.458107
+      },
+      {
+        "threshold": 0.8802,
+        "fpr": 0.067073,
+        "tpr": 0.532374,
+        "specificity": 0.932927,
+        "youden": 0.465301
+      },
+      {
+        "threshold": 0.8794,
+        "fpr": 0.067073,
+        "tpr": 0.539568,
+        "specificity": 0.932927,
+        "youden": 0.472495
+      },
+      {
+        "threshold": 0.8791,
+        "fpr": 0.067073,
+        "tpr": 0.546763,
+        "specificity": 0.932927,
+        "youden": 0.479689
+      },
+      {
+        "threshold": 0.875,
+        "fpr": 0.073171,
+        "tpr": 0.546763,
+        "specificity": 0.926829,
+        "youden": 0.473592
+      },
+      {
+        "threshold": 0.8733,
+        "fpr": 0.073171,
+        "tpr": 0.553957,
+        "specificity": 0.926829,
+        "youden": 0.480786
+      },
+      {
+        "threshold": 0.8718,
+        "fpr": 0.079268,
+        "tpr": 0.553957,
+        "specificity": 0.920732,
+        "youden": 0.474689
+      },
+      {
+        "threshold": 0.8707,
+        "fpr": 0.079268,
+        "tpr": 0.561151,
+        "specificity": 0.920732,
+        "youden": 0.481883
+      },
+      {
+        "threshold": 0.869,
+        "fpr": 0.079268,
+        "tpr": 0.568345,
+        "specificity": 0.920732,
+        "youden": 0.489077
+      },
+      {
+        "threshold": 0.8682,
+        "fpr": 0.079268,
+        "tpr": 0.57554,
+        "specificity": 0.920732,
+        "youden": 0.496271
+      },
+      {
+        "threshold": 0.8652,
+        "fpr": 0.085366,
+        "tpr": 0.57554,
+        "specificity": 0.914634,
+        "youden": 0.490174
+      },
+      {
+        "threshold": 0.8645,
+        "fpr": 0.085366,
+        "tpr": 0.582734,
+        "specificity": 0.914634,
+        "youden": 0.497368
+      },
+      {
+        "threshold": 0.8635,
+        "fpr": 0.085366,
+        "tpr": 0.589928,
+        "specificity": 0.914634,
+        "youden": 0.504562
+      },
+      {
+        "threshold": 0.8622,
+        "fpr": 0.091463,
+        "tpr": 0.589928,
+        "specificity": 0.908537,
+        "youden": 0.498465
+      },
+      {
+        "threshold": 0.8591,
+        "fpr": 0.091463,
+        "tpr": 0.597122,
+        "specificity": 0.908537,
+        "youden": 0.505659
+      },
+      {
+        "threshold": 0.8585,
+        "fpr": 0.097561,
+        "tpr": 0.597122,
+        "specificity": 0.902439,
+        "youden": 0.499561
+      },
+      {
+        "threshold": 0.8584,
+        "fpr": 0.103659,
+        "tpr": 0.597122,
+        "specificity": 0.896341,
+        "youden": 0.493464
+      },
+      {
+        "threshold": 0.8564,
+        "fpr": 0.109756,
+        "tpr": 0.597122,
+        "specificity": 0.890244,
+        "youden": 0.487366
+      },
+      {
+        "threshold": 0.8558,
+        "fpr": 0.109756,
+        "tpr": 0.604317,
+        "specificity": 0.890244,
+        "youden": 0.49456
+      },
+      {
+        "threshold": 0.8466,
+        "fpr": 0.109756,
+        "tpr": 0.611511,
+        "specificity": 0.890244,
+        "youden": 0.501755
+      },
+      {
+        "threshold": 0.8465,
+        "fpr": 0.109756,
+        "tpr": 0.618705,
+        "specificity": 0.890244,
+        "youden": 0.508949
+      },
+      {
+        "threshold": 0.8462,
+        "fpr": 0.109756,
+        "tpr": 0.625899,
+        "specificity": 0.890244,
+        "youden": 0.516143
+      },
+      {
+        "threshold": 0.8376,
+        "fpr": 0.109756,
+        "tpr": 0.633094,
+        "specificity": 0.890244,
+        "youden": 0.523337
+      },
+      {
+        "threshold": 0.8363,
+        "fpr": 0.115854,
+        "tpr": 0.633094,
+        "specificity": 0.884146,
+        "youden": 0.51724
+      },
+      {
+        "threshold": 0.8351,
+        "fpr": 0.115854,
+        "tpr": 0.640288,
+        "specificity": 0.884146,
+        "youden": 0.524434
+      },
+      {
+        "threshold": 0.8333,
+        "fpr": 0.121951,
+        "tpr": 0.640288,
+        "specificity": 0.878049,
+        "youden": 0.518337
+      },
+      {
+        "threshold": 0.8331,
+        "fpr": 0.121951,
+        "tpr": 0.647482,
+        "specificity": 0.878049,
+        "youden": 0.525531
+      },
+      {
+        "threshold": 0.8328,
+        "fpr": 0.128049,
+        "tpr": 0.647482,
+        "specificity": 0.871951,
+        "youden": 0.519433
+      },
+      {
+        "threshold": 0.8293,
+        "fpr": 0.134146,
+        "tpr": 0.647482,
+        "specificity": 0.865854,
+        "youden": 0.513336
+      },
+      {
+        "threshold": 0.8291,
+        "fpr": 0.134146,
+        "tpr": 0.654676,
+        "specificity": 0.865854,
+        "youden": 0.52053
+      },
+      {
+        "threshold": 0.829,
+        "fpr": 0.134146,
+        "tpr": 0.661871,
+        "specificity": 0.865854,
+        "youden": 0.527724
+      },
+      {
+        "threshold": 0.8277,
+        "fpr": 0.140244,
+        "tpr": 0.661871,
+        "specificity": 0.859756,
+        "youden": 0.521627
+      },
+      {
+        "threshold": 0.8235,
+        "fpr": 0.140244,
+        "tpr": 0.669065,
+        "specificity": 0.859756,
+        "youden": 0.528821
+      },
+      {
+        "threshold": 0.8229,
+        "fpr": 0.140244,
+        "tpr": 0.676259,
+        "specificity": 0.859756,
+        "youden": 0.536015
+      },
+      {
+        "threshold": 0.8212,
+        "fpr": 0.140244,
+        "tpr": 0.683453,
+        "specificity": 0.859756,
+        "youden": 0.543209
+      },
+      {
+        "threshold": 0.8196,
+        "fpr": 0.140244,
+        "tpr": 0.690647,
+        "specificity": 0.859756,
+        "youden": 0.550404
+      },
+      {
+        "threshold": 0.8188,
+        "fpr": 0.140244,
+        "tpr": 0.697842,
+        "specificity": 0.859756,
+        "youden": 0.557598
+      },
+      {
+        "threshold": 0.8179,
+        "fpr": 0.146341,
+        "tpr": 0.697842,
+        "specificity": 0.853659,
+        "youden": 0.5515
+      },
+      {
+        "threshold": 0.8169,
+        "fpr": 0.146341,
+        "tpr": 0.705036,
+        "specificity": 0.853659,
+        "youden": 0.558695
+      },
+      {
+        "threshold": 0.8145,
+        "fpr": 0.152439,
+        "tpr": 0.705036,
+        "specificity": 0.847561,
+        "youden": 0.552597
+      },
+      {
+        "threshold": 0.809,
+        "fpr": 0.152439,
+        "tpr": 0.71223,
+        "specificity": 0.847561,
+        "youden": 0.559791
+      },
+      {
+        "threshold": 0.8068,
+        "fpr": 0.158537,
+        "tpr": 0.71223,
+        "specificity": 0.841463,
+        "youden": 0.553694
+      },
+      {
+        "threshold": 0.8055,
+        "fpr": 0.158537,
+        "tpr": 0.719424,
+        "specificity": 0.841463,
+        "youden": 0.560888
+      },
+      {
+        "threshold": 0.805,
+        "fpr": 0.164634,
+        "tpr": 0.719424,
+        "specificity": 0.835366,
+        "youden": 0.55479
+      },
+      {
+        "threshold": 0.8044,
+        "fpr": 0.164634,
+        "tpr": 0.726619,
+        "specificity": 0.835366,
+        "youden": 0.561985
+      },
+      {
+        "threshold": 0.8031,
+        "fpr": 0.170732,
+        "tpr": 0.726619,
+        "specificity": 0.829268,
+        "youden": 0.555887
+      },
+      {
+        "threshold": 0.801,
+        "fpr": 0.176829,
+        "tpr": 0.726619,
+        "specificity": 0.823171,
+        "youden": 0.549789
+      },
+      {
+        "threshold": 0.8006,
+        "fpr": 0.176829,
+        "tpr": 0.733813,
+        "specificity": 0.823171,
+        "youden": 0.556984
+      },
+      {
+        "threshold": 0.7957,
+        "fpr": 0.176829,
+        "tpr": 0.741007,
+        "specificity": 0.823171,
+        "youden": 0.564178
+      },
+      {
+        "threshold": 0.7938,
+        "fpr": 0.182927,
+        "tpr": 0.741007,
+        "specificity": 0.817073,
+        "youden": 0.55808
+      },
+      {
+        "threshold": 0.79,
+        "fpr": 0.189024,
+        "tpr": 0.741007,
+        "specificity": 0.810976,
+        "youden": 0.551983
+      },
+      {
+        "threshold": 0.7892,
+        "fpr": 0.195122,
+        "tpr": 0.741007,
+        "specificity": 0.804878,
+        "youden": 0.545885
+      },
+      {
+        "threshold": 0.7789,
+        "fpr": 0.195122,
+        "tpr": 0.748201,
+        "specificity": 0.804878,
+        "youden": 0.553079
+      },
+      {
+        "threshold": 0.7786,
+        "fpr": 0.20122,
+        "tpr": 0.748201,
+        "specificity": 0.79878,
+        "youden": 0.546982
+      },
+      {
+        "threshold": 0.7763,
+        "fpr": 0.207317,
+        "tpr": 0.748201,
+        "specificity": 0.792683,
+        "youden": 0.540884
+      },
+      {
+        "threshold": 0.7726,
+        "fpr": 0.213415,
+        "tpr": 0.748201,
+        "specificity": 0.786585,
+        "youden": 0.534787
+      },
+      {
+        "threshold": 0.7637,
+        "fpr": 0.219512,
+        "tpr": 0.748201,
+        "specificity": 0.780488,
+        "youden": 0.528689
+      },
+      {
+        "threshold": 0.76,
+        "fpr": 0.219512,
+        "tpr": 0.755396,
+        "specificity": 0.780488,
+        "youden": 0.535883
+      },
+      {
+        "threshold": 0.7573,
+        "fpr": 0.219512,
+        "tpr": 0.76259,
+        "specificity": 0.780488,
+        "youden": 0.543078
+      },
+      {
+        "threshold": 0.7551,
+        "fpr": 0.22561,
+        "tpr": 0.76259,
+        "specificity": 0.77439,
+        "youden": 0.53698
+      },
+      {
+        "threshold": 0.7519,
+        "fpr": 0.231707,
+        "tpr": 0.76259,
+        "specificity": 0.768293,
+        "youden": 0.530883
+      },
+      {
+        "threshold": 0.7499,
+        "fpr": 0.231707,
+        "tpr": 0.769784,
+        "specificity": 0.768293,
+        "youden": 0.538077
+      },
+      {
+        "threshold": 0.7495,
+        "fpr": 0.237805,
+        "tpr": 0.769784,
+        "specificity": 0.762195,
+        "youden": 0.531979
+      },
+      {
+        "threshold": 0.7465,
+        "fpr": 0.237805,
+        "tpr": 0.776978,
+        "specificity": 0.762195,
+        "youden": 0.539174
+      },
+      {
+        "threshold": 0.7464,
+        "fpr": 0.243902,
+        "tpr": 0.776978,
+        "specificity": 0.756098,
+        "youden": 0.533076
+      },
+      {
+        "threshold": 0.7443,
+        "fpr": 0.25,
+        "tpr": 0.776978,
+        "specificity": 0.75,
+        "youden": 0.526978
+      },
+      {
+        "threshold": 0.742,
+        "fpr": 0.25,
+        "tpr": 0.784173,
+        "specificity": 0.75,
+        "youden": 0.534173
+      },
+      {
+        "threshold": 0.7407,
+        "fpr": 0.25,
+        "tpr": 0.791367,
+        "specificity": 0.75,
+        "youden": 0.541367
+      },
+      {
+        "threshold": 0.7364,
+        "fpr": 0.256098,
+        "tpr": 0.791367,
+        "specificity": 0.743902,
+        "youden": 0.535269
+      },
+      {
+        "threshold": 0.7305,
+        "fpr": 0.262195,
+        "tpr": 0.791367,
+        "specificity": 0.737805,
+        "youden": 0.529172
+      },
+      {
+        "threshold": 0.7284,
+        "fpr": 0.268293,
+        "tpr": 0.791367,
+        "specificity": 0.731707,
+        "youden": 0.523074
+      },
+      {
+        "threshold": 0.7251,
+        "fpr": 0.280488,
+        "tpr": 0.791367,
+        "specificity": 0.719512,
+        "youden": 0.510879
+      },
+      {
+        "threshold": 0.7243,
+        "fpr": 0.286585,
+        "tpr": 0.791367,
+        "specificity": 0.713415,
+        "youden": 0.504782
+      },
+      {
+        "threshold": 0.7232,
+        "fpr": 0.292683,
+        "tpr": 0.791367,
+        "specificity": 0.707317,
+        "youden": 0.498684
+      },
+      {
+        "threshold": 0.7162,
+        "fpr": 0.29878,
+        "tpr": 0.791367,
+        "specificity": 0.70122,
+        "youden": 0.492586
+      },
+      {
+        "threshold": 0.7132,
+        "fpr": 0.29878,
+        "tpr": 0.798561,
+        "specificity": 0.70122,
+        "youden": 0.499781
+      },
+      {
+        "threshold": 0.7092,
+        "fpr": 0.29878,
+        "tpr": 0.805755,
+        "specificity": 0.70122,
+        "youden": 0.506975
+      },
+      {
+        "threshold": 0.7076,
+        "fpr": 0.304878,
+        "tpr": 0.805755,
+        "specificity": 0.695122,
+        "youden": 0.500877
+      },
+      {
+        "threshold": 0.7027,
+        "fpr": 0.304878,
+        "tpr": 0.81295,
+        "specificity": 0.695122,
+        "youden": 0.508072
+      },
+      {
+        "threshold": 0.7024,
+        "fpr": 0.310976,
+        "tpr": 0.81295,
+        "specificity": 0.689024,
+        "youden": 0.501974
+      },
+      {
+        "threshold": 0.7017,
+        "fpr": 0.317073,
+        "tpr": 0.81295,
+        "specificity": 0.682927,
+        "youden": 0.495876
+      },
+      {
+        "threshold": 0.7002,
+        "fpr": 0.323171,
+        "tpr": 0.81295,
+        "specificity": 0.676829,
+        "youden": 0.489779
+      },
+      {
+        "threshold": 0.6989,
+        "fpr": 0.323171,
+        "tpr": 0.820144,
+        "specificity": 0.676829,
+        "youden": 0.496973
+      },
+      {
+        "threshold": 0.6987,
+        "fpr": 0.329268,
+        "tpr": 0.820144,
+        "specificity": 0.670732,
+        "youden": 0.490876
+      },
+      {
+        "threshold": 0.6971,
+        "fpr": 0.329268,
+        "tpr": 0.827338,
+        "specificity": 0.670732,
+        "youden": 0.49807
+      },
+      {
+        "threshold": 0.6968,
+        "fpr": 0.335366,
+        "tpr": 0.827338,
+        "specificity": 0.664634,
+        "youden": 0.491972
+      },
+      {
+        "threshold": 0.6956,
+        "fpr": 0.335366,
+        "tpr": 0.834532,
+        "specificity": 0.664634,
+        "youden": 0.499167
+      },
+      {
+        "threshold": 0.6933,
+        "fpr": 0.341463,
+        "tpr": 0.834532,
+        "specificity": 0.658537,
+        "youden": 0.493069
+      },
+      {
+        "threshold": 0.6892,
+        "fpr": 0.347561,
+        "tpr": 0.834532,
+        "specificity": 0.652439,
+        "youden": 0.486971
+      },
+      {
+        "threshold": 0.6814,
+        "fpr": 0.353659,
+        "tpr": 0.834532,
+        "specificity": 0.646341,
+        "youden": 0.480874
+      },
+      {
+        "threshold": 0.6788,
+        "fpr": 0.359756,
+        "tpr": 0.834532,
+        "specificity": 0.640244,
+        "youden": 0.474776
+      },
+      {
+        "threshold": 0.6781,
+        "fpr": 0.359756,
+        "tpr": 0.841727,
+        "specificity": 0.640244,
+        "youden": 0.481971
+      },
+      {
+        "threshold": 0.6763,
+        "fpr": 0.365854,
+        "tpr": 0.841727,
+        "specificity": 0.634146,
+        "youden": 0.475873
+      },
+      {
+        "threshold": 0.676,
+        "fpr": 0.371951,
+        "tpr": 0.841727,
+        "specificity": 0.628049,
+        "youden": 0.469775
+      },
+      {
+        "threshold": 0.6743,
+        "fpr": 0.378049,
+        "tpr": 0.841727,
+        "specificity": 0.621951,
+        "youden": 0.463678
+      },
+      {
+        "threshold": 0.6729,
+        "fpr": 0.384146,
+        "tpr": 0.841727,
+        "specificity": 0.615854,
+        "youden": 0.45758
+      },
+      {
+        "threshold": 0.6715,
+        "fpr": 0.384146,
+        "tpr": 0.848921,
+        "specificity": 0.615854,
+        "youden": 0.464775
+      },
+      {
+        "threshold": 0.6712,
+        "fpr": 0.390244,
+        "tpr": 0.848921,
+        "specificity": 0.609756,
+        "youden": 0.458677
+      },
+      {
+        "threshold": 0.6605,
+        "fpr": 0.396341,
+        "tpr": 0.848921,
+        "specificity": 0.603659,
+        "youden": 0.452579
+      },
+      {
+        "threshold": 0.6574,
+        "fpr": 0.396341,
+        "tpr": 0.856115,
+        "specificity": 0.603659,
+        "youden": 0.459774
+      },
+      {
+        "threshold": 0.657,
+        "fpr": 0.402439,
+        "tpr": 0.856115,
+        "specificity": 0.597561,
+        "youden": 0.453676
+      },
+      {
+        "threshold": 0.6523,
+        "fpr": 0.408537,
+        "tpr": 0.856115,
+        "specificity": 0.591463,
+        "youden": 0.447579
+      },
+      {
+        "threshold": 0.6465,
+        "fpr": 0.414634,
+        "tpr": 0.856115,
+        "specificity": 0.585366,
+        "youden": 0.441481
+      },
+      {
+        "threshold": 0.6444,
+        "fpr": 0.414634,
+        "tpr": 0.863309,
+        "specificity": 0.585366,
+        "youden": 0.448675
+      },
+      {
+        "threshold": 0.6389,
+        "fpr": 0.420732,
+        "tpr": 0.863309,
+        "specificity": 0.579268,
+        "youden": 0.442578
+      },
+      {
+        "threshold": 0.6359,
+        "fpr": 0.426829,
+        "tpr": 0.863309,
+        "specificity": 0.573171,
+        "youden": 0.43648
+      },
+      {
+        "threshold": 0.6357,
+        "fpr": 0.432927,
+        "tpr": 0.863309,
+        "specificity": 0.567073,
+        "youden": 0.430383
+      },
+      {
+        "threshold": 0.6322,
+        "fpr": 0.439024,
+        "tpr": 0.863309,
+        "specificity": 0.560976,
+        "youden": 0.424285
+      },
+      {
+        "threshold": 0.6243,
+        "fpr": 0.439024,
+        "tpr": 0.870504,
+        "specificity": 0.560976,
+        "youden": 0.431479
+      },
+      {
+        "threshold": 0.6185,
+        "fpr": 0.445122,
+        "tpr": 0.870504,
+        "specificity": 0.554878,
+        "youden": 0.425382
+      },
+      {
+        "threshold": 0.6182,
+        "fpr": 0.445122,
+        "tpr": 0.877698,
+        "specificity": 0.554878,
+        "youden": 0.432576
+      },
+      {
+        "threshold": 0.6174,
+        "fpr": 0.45122,
+        "tpr": 0.877698,
+        "specificity": 0.54878,
+        "youden": 0.426478
+      },
+      {
+        "threshold": 0.617,
+        "fpr": 0.457317,
+        "tpr": 0.877698,
+        "specificity": 0.542683,
+        "youden": 0.420381
+      },
+      {
+        "threshold": 0.6085,
+        "fpr": 0.457317,
+        "tpr": 0.884892,
+        "specificity": 0.542683,
+        "youden": 0.427575
+      },
+      {
+        "threshold": 0.5945,
+        "fpr": 0.463415,
+        "tpr": 0.884892,
+        "specificity": 0.536585,
+        "youden": 0.421477
+      },
+      {
+        "threshold": 0.5909,
+        "fpr": 0.463415,
+        "tpr": 0.892086,
+        "specificity": 0.536585,
+        "youden": 0.428672
+      },
+      {
+        "threshold": 0.5893,
+        "fpr": 0.469512,
+        "tpr": 0.892086,
+        "specificity": 0.530488,
+        "youden": 0.422574
+      },
+      {
+        "threshold": 0.5891,
+        "fpr": 0.47561,
+        "tpr": 0.892086,
+        "specificity": 0.52439,
+        "youden": 0.416477
+      },
+      {
+        "threshold": 0.5888,
+        "fpr": 0.47561,
+        "tpr": 0.899281,
+        "specificity": 0.52439,
+        "youden": 0.423671
+      },
+      {
+        "threshold": 0.5866,
+        "fpr": 0.47561,
+        "tpr": 0.906475,
+        "specificity": 0.52439,
+        "youden": 0.430865
+      },
+      {
+        "threshold": 0.5864,
+        "fpr": 0.47561,
+        "tpr": 0.913669,
+        "specificity": 0.52439,
+        "youden": 0.438059
+      },
+      {
+        "threshold": 0.5863,
+        "fpr": 0.47561,
+        "tpr": 0.920863,
+        "specificity": 0.52439,
+        "youden": 0.445254
+      },
+      {
+        "threshold": 0.585,
+        "fpr": 0.47561,
+        "tpr": 0.928058,
+        "specificity": 0.52439,
+        "youden": 0.452448
+      },
+      {
+        "threshold": 0.5822,
+        "fpr": 0.481707,
+        "tpr": 0.928058,
+        "specificity": 0.518293,
+        "youden": 0.44635
+      },
+      {
+        "threshold": 0.5796,
+        "fpr": 0.487805,
+        "tpr": 0.928058,
+        "specificity": 0.512195,
+        "youden": 0.440253
+      },
+      {
+        "threshold": 0.5768,
+        "fpr": 0.487805,
+        "tpr": 0.935252,
+        "specificity": 0.512195,
+        "youden": 0.447447
+      },
+      {
+        "threshold": 0.5613,
+        "fpr": 0.487805,
+        "tpr": 0.942446,
+        "specificity": 0.512195,
+        "youden": 0.454641
+      },
+      {
+        "threshold": 0.5571,
+        "fpr": 0.493902,
+        "tpr": 0.942446,
+        "specificity": 0.506098,
+        "youden": 0.448544
+      },
+      {
+        "threshold": 0.5556,
+        "fpr": 0.493902,
+        "tpr": 0.94964,
+        "specificity": 0.506098,
+        "youden": 0.455738
+      },
+      {
+        "threshold": 0.544,
+        "fpr": 0.5,
+        "tpr": 0.94964,
+        "specificity": 0.5,
+        "youden": 0.44964
+      },
+      {
+        "threshold": 0.5433,
+        "fpr": 0.506098,
+        "tpr": 0.94964,
+        "specificity": 0.493902,
+        "youden": 0.443543
+      },
+      {
+        "threshold": 0.5388,
+        "fpr": 0.512195,
+        "tpr": 0.94964,
+        "specificity": 0.487805,
+        "youden": 0.437445
+      },
+      {
+        "threshold": 0.5203,
+        "fpr": 0.512195,
+        "tpr": 0.956835,
+        "specificity": 0.487805,
+        "youden": 0.444639
+      },
+      {
+        "threshold": 0.5196,
+        "fpr": 0.518293,
+        "tpr": 0.956835,
+        "specificity": 0.481707,
+        "youden": 0.438542
+      },
+      {
+        "threshold": 0.5194,
+        "fpr": 0.518293,
+        "tpr": 0.964029,
+        "specificity": 0.481707,
+        "youden": 0.445736
+      },
+      {
+        "threshold": 0.5188,
+        "fpr": 0.52439,
+        "tpr": 0.964029,
+        "specificity": 0.47561,
+        "youden": 0.439639
+      },
+      {
+        "threshold": 0.5039,
+        "fpr": 0.530488,
+        "tpr": 0.964029,
+        "specificity": 0.469512,
+        "youden": 0.433541
+      },
+      {
+        "threshold": 0.4945,
+        "fpr": 0.536585,
+        "tpr": 0.964029,
+        "specificity": 0.463415,
+        "youden": 0.427443
+      },
+      {
+        "threshold": 0.4915,
+        "fpr": 0.542683,
+        "tpr": 0.964029,
+        "specificity": 0.457317,
+        "youden": 0.421346
+      },
+      {
+        "threshold": 0.477,
+        "fpr": 0.54878,
+        "tpr": 0.964029,
+        "specificity": 0.45122,
+        "youden": 0.415248
+      },
+      {
+        "threshold": 0.4762,
+        "fpr": 0.54878,
+        "tpr": 0.971223,
+        "specificity": 0.45122,
+        "youden": 0.422443
+      },
+      {
+        "threshold": 0.4676,
+        "fpr": 0.560976,
+        "tpr": 0.971223,
+        "specificity": 0.439024,
+        "youden": 0.410247
+      },
+      {
+        "threshold": 0.4659,
+        "fpr": 0.567073,
+        "tpr": 0.971223,
+        "specificity": 0.432927,
+        "youden": 0.40415
+      },
+      {
+        "threshold": 0.4616,
+        "fpr": 0.573171,
+        "tpr": 0.971223,
+        "specificity": 0.426829,
+        "youden": 0.398052
+      },
+      {
+        "threshold": 0.4445,
+        "fpr": 0.579268,
+        "tpr": 0.971223,
+        "specificity": 0.420732,
+        "youden": 0.391955
+      },
+      {
+        "threshold": 0.4418,
+        "fpr": 0.585366,
+        "tpr": 0.971223,
+        "specificity": 0.414634,
+        "youden": 0.385857
+      },
+      {
+        "threshold": 0.4415,
+        "fpr": 0.591463,
+        "tpr": 0.971223,
+        "specificity": 0.408537,
+        "youden": 0.37976
+      },
+      {
+        "threshold": 0.4397,
+        "fpr": 0.597561,
+        "tpr": 0.971223,
+        "specificity": 0.402439,
+        "youden": 0.373662
+      },
+      {
+        "threshold": 0.4367,
+        "fpr": 0.603659,
+        "tpr": 0.971223,
+        "specificity": 0.396341,
+        "youden": 0.367564
+      },
+      {
+        "threshold": 0.4363,
+        "fpr": 0.609756,
+        "tpr": 0.971223,
+        "specificity": 0.390244,
+        "youden": 0.361467
+      },
+      {
+        "threshold": 0.4286,
+        "fpr": 0.615854,
+        "tpr": 0.971223,
+        "specificity": 0.384146,
+        "youden": 0.355369
+      },
+      {
+        "threshold": 0.4278,
+        "fpr": 0.615854,
+        "tpr": 0.978417,
+        "specificity": 0.384146,
+        "youden": 0.362564
+      },
+      {
+        "threshold": 0.4171,
+        "fpr": 0.621951,
+        "tpr": 0.978417,
+        "specificity": 0.378049,
+        "youden": 0.356466
+      },
+      {
+        "threshold": 0.4117,
+        "fpr": 0.628049,
+        "tpr": 0.978417,
+        "specificity": 0.371951,
+        "youden": 0.350368
+      },
+      {
+        "threshold": 0.3919,
+        "fpr": 0.634146,
+        "tpr": 0.978417,
+        "specificity": 0.365854,
+        "youden": 0.344271
+      },
+      {
+        "threshold": 0.387,
+        "fpr": 0.640244,
+        "tpr": 0.978417,
+        "specificity": 0.359756,
+        "youden": 0.338173
+      },
+      {
+        "threshold": 0.3864,
+        "fpr": 0.646341,
+        "tpr": 0.978417,
+        "specificity": 0.353659,
+        "youden": 0.332076
+      },
+      {
+        "threshold": 0.3853,
+        "fpr": 0.652439,
+        "tpr": 0.978417,
+        "specificity": 0.347561,
+        "youden": 0.325978
+      },
+      {
+        "threshold": 0.3684,
+        "fpr": 0.658537,
+        "tpr": 0.978417,
+        "specificity": 0.341463,
+        "youden": 0.319881
+      },
+      {
+        "threshold": 0.3432,
+        "fpr": 0.664634,
+        "tpr": 0.978417,
+        "specificity": 0.335366,
+        "youden": 0.313783
+      },
+      {
+        "threshold": 0.3386,
+        "fpr": 0.670732,
+        "tpr": 0.978417,
+        "specificity": 0.329268,
+        "youden": 0.307686
+      },
+      {
+        "threshold": 0.3385,
+        "fpr": 0.676829,
+        "tpr": 0.978417,
+        "specificity": 0.323171,
+        "youden": 0.301588
+      },
+      {
+        "threshold": 0.3377,
+        "fpr": 0.676829,
+        "tpr": 0.985612,
+        "specificity": 0.323171,
+        "youden": 0.308782
+      },
+      {
+        "threshold": 0.3281,
+        "fpr": 0.682927,
+        "tpr": 0.985612,
+        "specificity": 0.317073,
+        "youden": 0.302685
+      },
+      {
+        "threshold": 0.3155,
+        "fpr": 0.689024,
+        "tpr": 0.985612,
+        "specificity": 0.310976,
+        "youden": 0.296587
+      },
+      {
+        "threshold": 0.2681,
+        "fpr": 0.695122,
+        "tpr": 0.985612,
+        "specificity": 0.304878,
+        "youden": 0.29049
+      },
+      {
+        "threshold": 0.2654,
+        "fpr": 0.70122,
+        "tpr": 0.985612,
+        "specificity": 0.29878,
+        "youden": 0.284392
+      },
+      {
+        "threshold": 0.256,
+        "fpr": 0.707317,
+        "tpr": 0.985612,
+        "specificity": 0.292683,
+        "youden": 0.278294
+      },
+      {
+        "threshold": 0.2335,
+        "fpr": 0.713415,
+        "tpr": 0.985612,
+        "specificity": 0.286585,
+        "youden": 0.272197
+      },
+      {
+        "threshold": 0.217,
+        "fpr": 0.713415,
+        "tpr": 0.992806,
+        "specificity": 0.286585,
+        "youden": 0.279391
+      },
+      {
+        "threshold": 0.2051,
+        "fpr": 0.719512,
+        "tpr": 0.992806,
+        "specificity": 0.280488,
+        "youden": 0.273294
+      },
+      {
+        "threshold": 0.1912,
+        "fpr": 0.72561,
+        "tpr": 0.992806,
+        "specificity": 0.27439,
+        "youden": 0.267196
+      },
+      {
+        "threshold": 0.1543,
+        "fpr": 0.731707,
+        "tpr": 0.992806,
+        "specificity": 0.268293,
+        "youden": 0.261098
+      },
+      {
+        "threshold": 0.1449,
+        "fpr": 0.737805,
+        "tpr": 0.992806,
+        "specificity": 0.262195,
+        "youden": 0.255001
+      },
+      {
+        "threshold": 0.14,
+        "fpr": 0.743902,
+        "tpr": 0.992806,
+        "specificity": 0.256098,
+        "youden": 0.248903
+      },
+      {
+        "threshold": 0.1357,
+        "fpr": 0.75,
+        "tpr": 0.992806,
+        "specificity": 0.25,
+        "youden": 0.242806
+      },
+      {
+        "threshold": 0.1323,
+        "fpr": 0.756098,
+        "tpr": 0.992806,
+        "specificity": 0.243902,
+        "youden": 0.236708
+      },
+      {
+        "threshold": 0.1322,
+        "fpr": 0.762195,
+        "tpr": 0.992806,
+        "specificity": 0.237805,
+        "youden": 0.230611
+      },
+      {
+        "threshold": 0.1309,
+        "fpr": 0.768293,
+        "tpr": 0.992806,
+        "specificity": 0.231707,
+        "youden": 0.224513
+      },
+      {
+        "threshold": 0.0927,
+        "fpr": 0.77439,
+        "tpr": 0.992806,
+        "specificity": 0.22561,
+        "youden": 0.218416
+      },
+      {
+        "threshold": 0.0922,
+        "fpr": 0.780488,
+        "tpr": 0.992806,
+        "specificity": 0.219512,
+        "youden": 0.212318
+      },
+      {
+        "threshold": 0.0909,
+        "fpr": 0.786585,
+        "tpr": 0.992806,
+        "specificity": 0.213415,
+        "youden": 0.20622
+      },
+      {
+        "threshold": 0.0892,
+        "fpr": 0.792683,
+        "tpr": 0.992806,
+        "specificity": 0.207317,
+        "youden": 0.200123
+      },
+      {
+        "threshold": 0.0799,
+        "fpr": 0.79878,
+        "tpr": 0.992806,
+        "specificity": 0.20122,
+        "youden": 0.194025
+      },
+      {
+        "threshold": 0.0795,
+        "fpr": 0.804878,
+        "tpr": 0.992806,
+        "specificity": 0.195122,
+        "youden": 0.187928
+      },
+      {
+        "threshold": 0.0773,
+        "fpr": 0.810976,
+        "tpr": 0.992806,
+        "specificity": 0.189024,
+        "youden": 0.18183
+      },
+      {
+        "threshold": 0.077,
+        "fpr": 0.817073,
+        "tpr": 0.992806,
+        "specificity": 0.182927,
+        "youden": 0.175733
+      },
+      {
+        "threshold": 0.0637,
+        "fpr": 0.823171,
+        "tpr": 0.992806,
+        "specificity": 0.176829,
+        "youden": 0.169635
+      },
+      {
+        "threshold": 0.0,
+        "fpr": 1.0,
+        "tpr": 1.0,
+        "specificity": 0.0,
+        "youden": 0.0
+      },
+      {
+        "threshold": 0.0,
+        "fpr": 1.0,
+        "tpr": 1.0,
+        "specificity": 0.0,
+        "youden": 0.0
+      }
+    ]
+  },
+  "multiple_diseases_kl_matrix_303": {
+    "rows_cdss_diagnoses": [
+      "Normal / Low Risk",
+      "Hypertension (I10)",
+      "Dyslipidemia (E78.5)",
+      "Metabolic Risk (E11.9)",
+      "High-Risk CAD (I25.9)"
+    ],
+    "cols_actual_conditions": [
+      "Normal",
+      "Hypertension",
+      "Dyslipidemia",
+      "Metabolic/T2DM",
+      "CAD/CVD",
+      "Non-Cardiac Mimic (R)"
+    ],
+    "matrix_counts": [
+      [
+        25,
+        0,
+        0,
+        0,
+        8,
+        21
+      ],
+      [
+        0,
+        14,
+        0,
+        0,
+        6,
+        0
+      ],
+      [
+        0,
+        0,
+        44,
+        0,
+        8,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        5,
+        0,
+        0
+      ],
+      [
+        12,
+        30,
+        11,
+        1,
+        117,
+        1
+      ]
+    ],
+    "row_totals": [
+      54,
+      20,
+      52,
+      5,
+      172
+    ],
+    "col_totals": [
+      37,
+      44,
+      55,
+      6,
+      139,
+      22
+    ],
+    "total_n": 303,
+    "modeled_5_class_n": 281,
+    "unmodeled_R_n": 22,
+    "correct_diagonal": 205,
+    "accuracy_modeled_5_classes": 0.729537,
+    "accuracy_all_6_conditions": 0.676568,
+    "per_class_recall": {
+      "Normal": 0.6757,
+      "Hypertension": 0.3182,
+      "Dyslipidemia": 0.8,
+      "Metabolic/T2DM": 0.8333,
+      "CAD/CVD": 0.8417
+    }
+  }
+}

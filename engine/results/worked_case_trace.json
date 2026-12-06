@@ -1,0 +1,1144 @@
+{
+  "worked_case_id": "PKM-YOG-2026-042",
+  "rules_count_in_kb": 28,
+  "forward_chaining": {
+    "patient": {
+      "patient_id": "PKM-YOG-2026-042",
+      "name": "Tn. Budi Santoso (Worked Case)",
+      "age": 58,
+      "sex": "M",
+      "sbp": 164,
+      "dbp": 98,
+      "on_bp_meds": true,
+      "total_chol": 262,
+      "hdl_chol": 36,
+      "bmi": 28.4,
+      "fasting_glucose": 134,
+      "diabetes": true,
+      "smoker": true,
+      "chest_pain_type": 1,
+      "exang": true,
+      "oldpeak": 1.8,
+      "slope": 2,
+      "restecg": 2,
+      "thalach": 112,
+      "ca": 1,
+      "thal": 7,
+      "atrial_risk_flag": false
+    },
+    "framingham_lipids": {
+      "model": "Framingham 2008 Lipids",
+      "sex": "M",
+      "linear_predictor": 26.7666,
+      "mean_sum": 23.9802,
+      "s0_10": 0.88936,
+      "risk_probability": 0.85075,
+      "risk_pct": 85.08,
+      "tier": "High"
+    },
+    "framingham_bmi": {
+      "model": "Framingham 2008 BMI Office",
+      "sex": "M",
+      "linear_predictor": 26.36006,
+      "mean_sum": 23.9388,
+      "s0_10": 0.88431,
+      "risk_probability": 0.74952,
+      "risk_pct": 74.95,
+      "tier": "High"
+    },
+    "framingham_primary_pct": 85.08,
+    "framingham_primary_tier": "High",
+    "framingham_model_used": "Framingham 2008 Lipids",
+    "metabolic_components": 5,
+    "fired_rules_count": 18,
+    "fired_rules": [
+      {
+        "cycle": 1,
+        "rule_id": "R02",
+        "name": "Stage 2 Hypertension",
+        "category": "Blood Pressure & Hypertensive Urgency",
+        "if_text": "IF (160 <= SBP < 180) OR (100 <= DBP < 120)",
+        "then_text": "THEN Diagnose Stage 2 Hypertension AND Dual Antihypertensive Therapy [I10]",
+        "target_hypothesis": "H_ANTIHYPERTENSIVE",
+        "rule_cf": 0.72,
+        "running_hypothesis_cf": 0.72,
+        "icd10_codes": [
+          "I10"
+        ],
+        "recommendation": "Initiate dual-agent antihypertensive therapy (ACEi/ARB + CCB) per PERKI 2021; 2-week review."
+      },
+      {
+        "cycle": 1,
+        "rule_id": "R05",
+        "name": "Uncontrolled Treated Hypertension",
+        "category": "Blood Pressure & Hypertensive Urgency",
+        "if_text": "IF On_BP_Meds == True AND (SBP >= 140 OR DBP >= 90)",
+        "then_text": "THEN Flag Uncontrolled Treated Hypertension AND Step-Up Regimen [I10]",
+        "target_hypothesis": "H_ANTIHYPERTENSIVE",
+        "rule_cf": 0.7,
+        "running_hypothesis_cf": 0.916,
+        "icd10_codes": [
+          "I10"
+        ],
+        "recommendation": "Audit medication adherence and escalate dose or add second-line antihypertensive agent."
+      },
+      {
+        "cycle": 1,
+        "rule_id": "R07",
+        "name": "Moderate Hypercholesterolemia / Dyslipidemia",
+        "category": "Lipid & Dyslipidemia Management",
+        "if_text": "IF 240 <= Total_Cholesterol < 280 mg/dL",
+        "then_text": "THEN Diagnose Dyslipidemia AND Moderate Statin Consideration [E78.5]",
+        "target_hypothesis": "H_STATIN_THERAPY",
+        "rule_cf": 0.6,
+        "running_hypothesis_cf": 0.6,
+        "icd10_codes": [
+          "E78.5"
+        ],
+        "recommendation": "Prescribe moderate-intensity statin (Simvastatin 20mg or Atorvastatin 10\u201320mg) alongside low-saturated-fat diet."
+      },
+      {
+        "cycle": 1,
+        "rule_id": "R09",
+        "name": "Low Protective HDL Cholesterol",
+        "category": "Lipid & Dyslipidemia Management",
+        "if_text": "IF (Sex=='M' AND HDL < 40) OR (Sex=='F' AND HDL < 50)",
+        "then_text": "THEN Cardiometabolic Risk Enhancer: Low HDL [E78.6]",
+        "target_hypothesis": "H_HIGH_CVD_RISK",
+        "rule_cf": 0.18,
+        "running_hypothesis_cf": 0.18,
+        "icd10_codes": [
+          "E78.6"
+        ],
+        "recommendation": "Prescribe structured aerobic exercise and smoking cessation to raise protective HDL-C."
+      },
+      {
+        "cycle": 1,
+        "rule_id": "R10",
+        "name": "Type 2 Diabetes Mellitus Risk Amplifier",
+        "category": "Diabetes & Metabolic Syndrome",
+        "if_text": "IF Diabetes == True OR Fasting_Glucose >= 126 mg/dL",
+        "then_text": "THEN Diagnose/Confirm T2DM Risk Amplifier [E11.9]",
+        "target_hypothesis": "H_HIGH_CVD_RISK",
+        "rule_cf": 0.22,
+        "running_hypothesis_cf": 0.3604,
+        "icd10_codes": [
+          "E11.9"
+        ],
+        "recommendation": "Enroll in Prolanis DM program, target HbA1c <7.0%, check eGFR/urine albumin, and evaluate statin + ACEi."
+      },
+      {
+        "cycle": 1,
+        "rule_id": "R12",
+        "name": "Obesity (Asia-Pacific Cutoff)",
+        "category": "Diabetes & Metabolic Syndrome",
+        "if_text": "IF BMI >= 25.0 kg/m^2",
+        "then_text": "THEN Flag Obesity / Adiposity Risk [E66.9]",
+        "target_hypothesis": "H_HIGH_CVD_RISK",
+        "rule_cf": 0.1,
+        "running_hypothesis_cf": 0.4244,
+        "icd10_codes": [
+          "E66.9"
+        ],
+        "recommendation": "Target caloric deficit of 500 kcal/day and structured physical activity per Kemenkes PTM protocol."
+      },
+      {
+        "cycle": 1,
+        "rule_id": "R13",
+        "name": "Metabolic Syndrome Cluster",
+        "category": "Diabetes & Metabolic Syndrome",
+        "if_text": "IF Metabolic_Syndrome_Components >= 3",
+        "then_text": "THEN Diagnose Metabolic Syndrome Cluster [E88.81]",
+        "target_hypothesis": "H_HIGH_CVD_RISK",
+        "rule_cf": 0.24,
+        "running_hypothesis_cf": 0.5625,
+        "icd10_codes": [
+          "E88.81"
+        ],
+        "recommendation": "Initiate multi-domain Prolanis metabolic protocol targeting BP, lipids, glycemia, and waist circumference."
+      },
+      {
+        "cycle": 1,
+        "rule_id": "R14",
+        "name": "Active Tobacco Smoking",
+        "category": "Behavioral & Baseline Modifiers",
+        "if_text": "IF Smoker == True",
+        "then_text": "THEN Tobacco Cardiovascular Risk Amplifier [Z87.891, F17.2]",
+        "target_hypothesis": "H_HIGH_CVD_RISK",
+        "rule_cf": 0.2,
+        "running_hypothesis_cf": 0.65,
+        "icd10_codes": [
+          "Z87.891",
+          "F17.2"
+        ],
+        "recommendation": "Deliver 5A smoking cessation counseling and refer to Puskesmas Upaya Berhenti Merokok (UBM) clinic."
+      },
+      {
+        "cycle": 1,
+        "rule_id": "R15",
+        "name": "Age-Related Vascular Risk Threshold",
+        "category": "Behavioral & Baseline Modifiers",
+        "if_text": "IF (Sex=='M' AND Age >= 55) OR (Sex=='F' AND Age >= 65)",
+        "then_text": "THEN Age-Elevated Cardiovascular Baseline [Z13.6]",
+        "target_hypothesis": "H_HIGH_CVD_RISK",
+        "rule_cf": 0.14,
+        "running_hypothesis_cf": 0.699,
+        "icd10_codes": [
+          "Z13.6"
+        ],
+        "recommendation": "Maintain semi-annual cardiovascular and renal biomarker screening."
+      },
+      {
+        "cycle": 1,
+        "rule_id": "R16",
+        "name": "Combined Hypertensive-Lipid Synergy",
+        "category": "Behavioral & Baseline Modifiers",
+        "if_text": "IF Age >= 45 AND SBP >= 140 AND Total_Cholesterol >= 240",
+        "then_text": "THEN Multiplicative Atherosclerotic Risk [I25.9]",
+        "target_hypothesis": "H_HIGH_CVD_RISK",
+        "rule_cf": 0.22,
+        "running_hypothesis_cf": 0.7652,
+        "icd10_codes": [
+          "I25.9"
+        ],
+        "recommendation": "Combine antihypertensive and statin therapy to address synergistic endothelial risk."
+      },
+      {
+        "cycle": 1,
+        "rule_id": "R17",
+        "name": "Framingham High 10-Year CVD Risk",
+        "category": "Framingham Risk Stratification",
+        "if_text": "IF Framingham_10Yr_Risk >= 20.0%",
+        "then_text": "THEN High 10-Year CVD Risk Tier [Z13.6, I25.9]",
+        "target_hypothesis": "H_HIGH_CVD_RISK",
+        "rule_cf": 0.28,
+        "running_hypothesis_cf": 0.831,
+        "icd10_codes": [
+          "Z13.6",
+          "I25.9"
+        ],
+        "recommendation": "Aggressive primary prevention: statin therapy, BP target <130/80 mmHg, 12-lead ECG, and 1-month review."
+      },
+      {
+        "cycle": 1,
+        "rule_id": "R20",
+        "name": "PERKI / ACC-AHA Statin Therapy Indication",
+        "category": "Pharmacotherapy Decision",
+        "if_text": "IF Framingham_Risk >= 10.0% OR Total_Chol >= 240 OR (Diabetes AND Age >= 40)",
+        "then_text": "THEN Statin Therapy Indicated [E78.5]",
+        "target_hypothesis": "H_STATIN_THERAPY",
+        "rule_cf": 0.72,
+        "running_hypothesis_cf": 0.888,
+        "icd10_codes": [
+          "E78.5"
+        ],
+        "recommendation": "Initiate statin therapy (moderate-to-high intensity based on Framingham tier) after baseline ALT check."
+      },
+      {
+        "cycle": 1,
+        "rule_id": "R21",
+        "name": "PERKI Antihypertensive Therapy Indication",
+        "category": "Pharmacotherapy Decision",
+        "if_text": "IF SBP >= 140 OR DBP >= 90 OR (Framingham_Risk >= 10.0% AND SBP >= 130)",
+        "then_text": "THEN Antihypertensive Pharmacotherapy Indicated [I10]",
+        "target_hypothesis": "H_ANTIHYPERTENSIVE",
+        "rule_cf": 0.68,
+        "running_hypothesis_cf": 0.9731,
+        "icd10_codes": [
+          "I10"
+        ],
+        "recommendation": "Start or titrate antihypertensive therapy targeting SBP <130\u2013140 mmHg depending on CVD risk tier."
+      },
+      {
+        "cycle": 1,
+        "rule_id": "R22",
+        "name": "Typical Angina Pectoris Presentation",
+        "category": "Ischemic & ECG Evaluation",
+        "if_text": "IF Chest_Pain_Type == Typical_Angina (1)",
+        "then_text": "THEN Suspected Angina Pectoris / Myocardial Ischemia [I20.9]",
+        "target_hypothesis": "H_HIGH_CVD_RISK",
+        "rule_cf": 0.28,
+        "running_hypothesis_cf": 0.8783,
+        "icd10_codes": [
+          "I20.9"
+        ],
+        "recommendation": "Perform immediate 12-lead ECG, assess troponin/symptom duration, and evaluate for acute coronary syndrome."
+      },
+      {
+        "cycle": 1,
+        "rule_id": "R23",
+        "name": "Exercise-Induced Angina",
+        "category": "Ischemic & ECG Evaluation",
+        "if_text": "IF Exercise_Induced_Angina == True",
+        "then_text": "THEN High Probability of Obstructive CAD [I20.9, I25.9]",
+        "target_hypothesis": "H_HIGH_CVD_RISK",
+        "rule_cf": 0.38,
+        "running_hypothesis_cf": 0.9245,
+        "icd10_codes": [
+          "I20.9",
+          "I25.9"
+        ],
+        "recommendation": "Restrict strenuous exertion, initiate antianginal evaluation, and arrange cardiology stress/angiography workup."
+      },
+      {
+        "cycle": 1,
+        "rule_id": "R24",
+        "name": "Ischemic ST-Segment Depression / Flat-Down Slope",
+        "category": "Ischemic & ECG Evaluation",
+        "if_text": "IF ST_Oldpeak >= 1.2 mm OR (ST_Oldpeak >= 0.6 mm AND ST_Slope >= 2)",
+        "then_text": "THEN Objective ECG Ischemic Burden [I25.9]",
+        "target_hypothesis": "H_HIGH_CVD_RISK",
+        "rule_cf": 0.4,
+        "running_hypothesis_cf": 0.9547,
+        "icd10_codes": [
+          "I25.9"
+        ],
+        "recommendation": "High suspicion of myocardial ischemia; prioritize cardiology (SpJP) diagnostic referral."
+      },
+      {
+        "cycle": 1,
+        "rule_id": "R26",
+        "name": "Urgent Cardiology (SpJP) Referral Trigger",
+        "category": "Referral & Escalation",
+        "if_text": "IF Crisis_BP OR Framingham >= 30% OR (Angina AND Ischemic_ECG) OR Fluoroscopy_Vessels >= 1 OR Reversible_Thal_Defect",
+        "then_text": "THEN Urgent Secondary Cardiology (SpJP) Referral [I25.9]",
+        "target_hypothesis": "H_URGENT_REFERRAL",
+        "rule_cf": 0.65,
+        "running_hypothesis_cf": 0.65,
+        "icd10_codes": [
+          "I25.9"
+        ],
+        "recommendation": "Issue BPJS/SATUSEHAT FKRTL referral letter to Cardiology (SpJP) with ECG & lipid panel attachments."
+      },
+      {
+        "cycle": 1,
+        "rule_id": "R27",
+        "name": "Reduced Chronotropic / Exercise Heart Rate Reserve",
+        "category": "Ischemic & ECG Evaluation",
+        "if_text": "IF Max_HR < 78% of Predicted_Max_HR (220 - Age)",
+        "then_text": "THEN Chronotropic Incompetence / Functional Risk Indicator [I25.9]",
+        "target_hypothesis": "H_HIGH_CVD_RISK",
+        "rule_cf": 0.22,
+        "running_hypothesis_cf": 0.9647,
+        "icd10_codes": [
+          "I25.9"
+        ],
+        "recommendation": "Assess for chronotropic incompetence, beta-blocker effect, or underlying ischemic heart disease."
+      }
+    ],
+    "cycle_logs": [
+      {
+        "cycle": 1,
+        "fired_rule_ids": [
+          "R02",
+          "R05",
+          "R07",
+          "R09",
+          "R10",
+          "R12",
+          "R13",
+          "R14",
+          "R15",
+          "R16",
+          "R17",
+          "R20",
+          "R21",
+          "R22",
+          "R23",
+          "R24",
+          "R26",
+          "R27"
+        ]
+      }
+    ],
+    "hypothesis_cfs": {
+      "H_HIGH_CVD_RISK": 0.9647,
+      "H_URGENT_REFERRAL": 0.65,
+      "H_STATIN_THERAPY": 0.888,
+      "H_ANTIHYPERTENSIVE": 0.9731,
+      "H_LOW_RISK": 0.0
+    },
+    "composite_cvd_cf": 0.9813,
+    "overall_risk_tier": "High",
+    "icd10_codes": [
+      {
+        "code": "I10",
+        "description": "Essential (primary) hypertension"
+      },
+      {
+        "code": "E78.5",
+        "description": "Hyperlipidemia, unspecified"
+      },
+      {
+        "code": "E78.6",
+        "description": "Lipoprotein deficiency (Low HDL)"
+      },
+      {
+        "code": "E11.9",
+        "description": "Type 2 diabetes mellitus without complications"
+      },
+      {
+        "code": "E66.9",
+        "description": "Obesity, unspecified"
+      },
+      {
+        "code": "E88.81",
+        "description": "Metabolic syndrome"
+      },
+      {
+        "code": "Z87.891",
+        "description": "Personal history of nicotine dependence / Tobacco exposure"
+      },
+      {
+        "code": "F17.2",
+        "description": "Nicotine dependence"
+      },
+      {
+        "code": "Z13.6",
+        "description": "Encounter for screening for cardiovascular disorders"
+      },
+      {
+        "code": "I25.9",
+        "description": "Chronic ischemic heart disease, unspecified"
+      },
+      {
+        "code": "I20.9",
+        "description": "Angina pectoris, unspecified"
+      }
+    ],
+    "recommendations": [
+      "Initiate dual-agent antihypertensive therapy (ACEi/ARB + CCB) per PERKI 2021; 2-week review.",
+      "Audit medication adherence and escalate dose or add second-line antihypertensive agent.",
+      "Prescribe moderate-intensity statin (Simvastatin 20mg or Atorvastatin 10\u201320mg) alongside low-saturated-fat diet.",
+      "Prescribe structured aerobic exercise and smoking cessation to raise protective HDL-C.",
+      "Enroll in Prolanis DM program, target HbA1c <7.0%, check eGFR/urine albumin, and evaluate statin + ACEi.",
+      "Target caloric deficit of 500 kcal/day and structured physical activity per Kemenkes PTM protocol.",
+      "Initiate multi-domain Prolanis metabolic protocol targeting BP, lipids, glycemia, and waist circumference.",
+      "Deliver 5A smoking cessation counseling and refer to Puskesmas Upaya Berhenti Merokok (UBM) clinic.",
+      "Maintain semi-annual cardiovascular and renal biomarker screening.",
+      "Combine antihypertensive and statin therapy to address synergistic endothelial risk.",
+      "Aggressive primary prevention: statin therapy, BP target <130/80 mmHg, 12-lead ECG, and 1-month review.",
+      "Initiate statin therapy (moderate-to-high intensity based on Framingham tier) after baseline ALT check.",
+      "Start or titrate antihypertensive therapy targeting SBP <130\u2013140 mmHg depending on CVD risk tier.",
+      "Perform immediate 12-lead ECG, assess troponin/symptom duration, and evaluate for acute coronary syndrome.",
+      "Restrict strenuous exertion, initiate antianginal evaluation, and arrange cardiology stress/angiography workup.",
+      "High suspicion of myocardial ischemia; prioritize cardiology (SpJP) diagnostic referral.",
+      "Issue BPJS/SATUSEHAT FKRTL referral letter to Cardiology (SpJP) with ECG & lipid panel attachments.",
+      "Assess for chronotropic incompetence, beta-blocker effect, or underlying ischemic heart disease."
+    ]
+  },
+  "backward_chaining_all_goals": {
+    "H_HIGH_CVD_RISK": {
+      "goal_id": "H_HIGH_CVD_RISK",
+      "goal_label": "Prove: High Cardiovascular Disease Risk",
+      "proven": true,
+      "goal_cf": 0.9647,
+      "candidate_rules_checked": 16,
+      "supporting_rules_count": 12,
+      "trace": [
+        {
+          "rule_id": "R08",
+          "rule_name": "Borderline Elevated Cholesterol",
+          "if_text": "IF 200 <= Total_Cholesterol < 240 mg/dL",
+          "required_subgoals": [
+            "200 <= total_chol < 240"
+          ],
+          "satisfied": false,
+          "rule_cf": 0.08,
+          "status": "FAILED"
+        },
+        {
+          "rule_id": "R09",
+          "rule_name": "Low Protective HDL Cholesterol",
+          "if_text": "IF (Sex=='M' AND HDL < 40) OR (Sex=='F' AND HDL < 50)",
+          "required_subgoals": [
+            "low_hdl_threshold"
+          ],
+          "satisfied": true,
+          "rule_cf": 0.18,
+          "status": "PROVEN"
+        },
+        {
+          "rule_id": "R10",
+          "rule_name": "Type 2 Diabetes Mellitus Risk Amplifier",
+          "if_text": "IF Diabetes == True OR Fasting_Glucose >= 126 mg/dL",
+          "required_subgoals": [
+            "diabetes_or_fpg_ge_126"
+          ],
+          "satisfied": true,
+          "rule_cf": 0.22,
+          "status": "PROVEN"
+        },
+        {
+          "rule_id": "R11",
+          "rule_name": "Impaired Fasting Glucose (Prediabetes)",
+          "if_text": "IF NOT Diabetes AND 100 <= Fasting_Glucose < 126 mg/dL",
+          "required_subgoals": [
+            "100 <= fasting_glucose < 126"
+          ],
+          "satisfied": false,
+          "rule_cf": 0.1,
+          "status": "FAILED"
+        },
+        {
+          "rule_id": "R12",
+          "rule_name": "Obesity (Asia-Pacific Cutoff)",
+          "if_text": "IF BMI >= 25.0 kg/m^2",
+          "required_subgoals": [
+            "bmi >= 25.0"
+          ],
+          "satisfied": true,
+          "rule_cf": 0.1,
+          "status": "PROVEN"
+        },
+        {
+          "rule_id": "R13",
+          "rule_name": "Metabolic Syndrome Cluster",
+          "if_text": "IF Metabolic_Syndrome_Components >= 3",
+          "required_subgoals": [
+            "metabolic_components >= 3"
+          ],
+          "satisfied": true,
+          "rule_cf": 0.24,
+          "status": "PROVEN"
+        },
+        {
+          "rule_id": "R14",
+          "rule_name": "Active Tobacco Smoking",
+          "if_text": "IF Smoker == True",
+          "required_subgoals": [
+            "smoker == True"
+          ],
+          "satisfied": true,
+          "rule_cf": 0.2,
+          "status": "PROVEN"
+        },
+        {
+          "rule_id": "R15",
+          "rule_name": "Age-Related Vascular Risk Threshold",
+          "if_text": "IF (Sex=='M' AND Age >= 55) OR (Sex=='F' AND Age >= 65)",
+          "required_subgoals": [
+            "age_risk_threshold"
+          ],
+          "satisfied": true,
+          "rule_cf": 0.14,
+          "status": "PROVEN"
+        },
+        {
+          "rule_id": "R16",
+          "rule_name": "Combined Hypertensive-Lipid Synergy",
+          "if_text": "IF Age >= 45 AND SBP >= 140 AND Total_Cholesterol >= 240",
+          "required_subgoals": [
+            "age >= 45",
+            "sbp >= 140",
+            "total_chol >= 240"
+          ],
+          "satisfied": true,
+          "rule_cf": 0.22,
+          "status": "PROVEN"
+        },
+        {
+          "rule_id": "R17",
+          "rule_name": "Framingham High 10-Year CVD Risk",
+          "if_text": "IF Framingham_10Yr_Risk >= 20.0%",
+          "required_subgoals": [
+            "framingham_pct >= 20.0"
+          ],
+          "satisfied": true,
+          "rule_cf": 0.28,
+          "status": "PROVEN"
+        },
+        {
+          "rule_id": "R18",
+          "rule_name": "Framingham Moderate 10-Year CVD Risk",
+          "if_text": "IF 10.0% <= Framingham_10Yr_Risk < 20.0%",
+          "required_subgoals": [
+            "10.0 <= framingham_pct < 20.0"
+          ],
+          "satisfied": false,
+          "rule_cf": 0.12,
+          "status": "FAILED"
+        },
+        {
+          "rule_id": "R22",
+          "rule_name": "Typical Angina Pectoris Presentation",
+          "if_text": "IF Chest_Pain_Type == Typical_Angina (1)",
+          "required_subgoals": [
+            "chest_pain_type == 1"
+          ],
+          "satisfied": true,
+          "rule_cf": 0.28,
+          "status": "PROVEN"
+        },
+        {
+          "rule_id": "R23",
+          "rule_name": "Exercise-Induced Angina",
+          "if_text": "IF Exercise_Induced_Angina == True",
+          "required_subgoals": [
+            "exang == True"
+          ],
+          "satisfied": true,
+          "rule_cf": 0.38,
+          "status": "PROVEN"
+        },
+        {
+          "rule_id": "R24",
+          "rule_name": "Ischemic ST-Segment Depression / Flat-Down Slope",
+          "if_text": "IF ST_Oldpeak >= 1.2 mm OR (ST_Oldpeak >= 0.6 mm AND ST_Slope >= 2)",
+          "required_subgoals": [
+            "ischemic_st_depression"
+          ],
+          "satisfied": true,
+          "rule_cf": 0.4,
+          "status": "PROVEN"
+        },
+        {
+          "rule_id": "R25",
+          "rule_name": "Asymptomatic / Silent Ischemic Pattern",
+          "if_text": "IF Chest_Pain_Type == Asymptomatic (4) AND (Exang OR Oldpeak >= 0.5 OR RestECG == 2 OR Age >= 50)",
+          "required_subgoals": [
+            "cp == 4",
+            "ischemic_or_ecg_cofactor"
+          ],
+          "satisfied": false,
+          "rule_cf": 0.42,
+          "status": "FAILED"
+        },
+        {
+          "rule_id": "R27",
+          "rule_name": "Reduced Chronotropic / Exercise Heart Rate Reserve",
+          "if_text": "IF Max_HR < 78% of Predicted_Max_HR (220 - Age)",
+          "required_subgoals": [
+            "low_hr_reserve"
+          ],
+          "satisfied": true,
+          "rule_cf": 0.22,
+          "status": "PROVEN"
+        }
+      ]
+    },
+    "H_URGENT_REFERRAL": {
+      "goal_id": "H_URGENT_REFERRAL",
+      "goal_label": "Prove: Urgent Cardiology (SpJP) Referral",
+      "proven": true,
+      "goal_cf": 0.65,
+      "candidate_rules_checked": 3,
+      "supporting_rules_count": 1,
+      "trace": [
+        {
+          "rule_id": "R01",
+          "rule_name": "Hypertensive Crisis Emergency",
+          "if_text": "IF SBP >= 180 mmHg OR DBP >= 120 mmHg",
+          "required_subgoals": [
+            "sbp >= 180 or dbp >= 120"
+          ],
+          "satisfied": false,
+          "rule_cf": 0.9,
+          "status": "FAILED"
+        },
+        {
+          "rule_id": "R26",
+          "rule_name": "Urgent Cardiology (SpJP) Referral Trigger",
+          "if_text": "IF Crisis_BP OR Framingham >= 30% OR (Angina AND Ischemic_ECG) OR Fluoroscopy_Vessels >= 1 OR Reversible_Thal_Defect",
+          "required_subgoals": [
+            "urgent_referral_criteria"
+          ],
+          "satisfied": true,
+          "rule_cf": 0.65,
+          "status": "PROVEN"
+        },
+        {
+          "rule_id": "R28",
+          "rule_name": "Cerebrovascular / Stroke Risk Advisory",
+          "if_text": "IF Age >= 60 AND (SBP >= 160 OR Atrial_Risk_Flag)",
+          "required_subgoals": [
+            "age >= 60",
+            "sbp >= 160 or atrial_risk_flag"
+          ],
+          "satisfied": false,
+          "rule_cf": 0.48,
+          "status": "FAILED"
+        }
+      ]
+    },
+    "H_STATIN_THERAPY": {
+      "goal_id": "H_STATIN_THERAPY",
+      "goal_label": "Prove: Statin Pharmacotherapy Indication",
+      "proven": true,
+      "goal_cf": 0.888,
+      "candidate_rules_checked": 3,
+      "supporting_rules_count": 2,
+      "trace": [
+        {
+          "rule_id": "R06",
+          "rule_name": "Severe Hypercholesterolemia",
+          "if_text": "IF Total_Cholesterol >= 280 mg/dL",
+          "required_subgoals": [
+            "total_chol >= 280"
+          ],
+          "satisfied": false,
+          "rule_cf": 0.76,
+          "status": "FAILED"
+        },
+        {
+          "rule_id": "R07",
+          "rule_name": "Moderate Hypercholesterolemia / Dyslipidemia",
+          "if_text": "IF 240 <= Total_Cholesterol < 280 mg/dL",
+          "required_subgoals": [
+            "240 <= total_chol < 280"
+          ],
+          "satisfied": true,
+          "rule_cf": 0.6,
+          "status": "PROVEN"
+        },
+        {
+          "rule_id": "R20",
+          "rule_name": "PERKI / ACC-AHA Statin Therapy Indication",
+          "if_text": "IF Framingham_Risk >= 10.0% OR Total_Chol >= 240 OR (Diabetes AND Age >= 40)",
+          "required_subgoals": [
+            "framingham >= 10 or tc >= 240 or (dm and age >= 40)"
+          ],
+          "satisfied": true,
+          "rule_cf": 0.72,
+          "status": "PROVEN"
+        }
+      ]
+    },
+    "H_ANTIHYPERTENSIVE": {
+      "goal_id": "H_ANTIHYPERTENSIVE",
+      "goal_label": "Prove: Antihypertensive Therapy Indication",
+      "proven": true,
+      "goal_cf": 0.9731,
+      "candidate_rules_checked": 4,
+      "supporting_rules_count": 3,
+      "trace": [
+        {
+          "rule_id": "R02",
+          "rule_name": "Stage 2 Hypertension",
+          "if_text": "IF (160 <= SBP < 180) OR (100 <= DBP < 120)",
+          "required_subgoals": [
+            "(160 <= sbp < 180) or (100 <= dbp < 120)"
+          ],
+          "satisfied": true,
+          "rule_cf": 0.72,
+          "status": "PROVEN"
+        },
+        {
+          "rule_id": "R03",
+          "rule_name": "Stage 1 Hypertension",
+          "if_text": "IF (140 <= SBP < 160) OR (90 <= DBP < 100)",
+          "required_subgoals": [
+            "(140 <= sbp < 160) or (90 <= dbp < 100)"
+          ],
+          "satisfied": false,
+          "rule_cf": 0.62,
+          "status": "FAILED"
+        },
+        {
+          "rule_id": "R05",
+          "rule_name": "Uncontrolled Treated Hypertension",
+          "if_text": "IF On_BP_Meds == True AND (SBP >= 140 OR DBP >= 90)",
+          "required_subgoals": [
+            "on_bp_meds",
+            "sbp >= 140 or dbp >= 90"
+          ],
+          "satisfied": true,
+          "rule_cf": 0.7,
+          "status": "PROVEN"
+        },
+        {
+          "rule_id": "R21",
+          "rule_name": "PERKI Antihypertensive Therapy Indication",
+          "if_text": "IF SBP >= 140 OR DBP >= 90 OR (Framingham_Risk >= 10.0% AND SBP >= 130)",
+          "required_subgoals": [
+            "bp_treatment_threshold"
+          ],
+          "satisfied": true,
+          "rule_cf": 0.68,
+          "status": "PROVEN"
+        }
+      ]
+    },
+    "H_LOW_RISK": {
+      "goal_id": "H_LOW_RISK",
+      "goal_label": "Prove: Low Cardio-Metabolic Risk Profile",
+      "proven": false,
+      "goal_cf": 0.0,
+      "candidate_rules_checked": 2,
+      "supporting_rules_count": 0,
+      "trace": [
+        {
+          "rule_id": "R04",
+          "rule_name": "Elevated Blood Pressure / Prehypertension",
+          "if_text": "IF (120 <= SBP < 140) OR (80 <= DBP < 90) AND NOT Hypertension",
+          "required_subgoals": [
+            "elevated_bp_range"
+          ],
+          "satisfied": false,
+          "rule_cf": 0.35,
+          "status": "FAILED"
+        },
+        {
+          "rule_id": "R19",
+          "rule_name": "Framingham Low 10-Year CVD Risk",
+          "if_text": "IF Framingham_10Yr_Risk < 10.0% AND No_Acute_Ischemic_Signs",
+          "required_subgoals": [
+            "framingham_pct < 10.0",
+            "no_acute_signs"
+          ],
+          "satisfied": false,
+          "rule_cf": 0.65,
+          "status": "FAILED"
+        }
+      ]
+    }
+  },
+  "fhir_r4_bundle": {
+    "resourceType": "Bundle",
+    "type": "collection",
+    "meta": {
+      "profile": [
+        "https://fhir.kemkes.go.id/r4/StructureDefinition/CardioGuardCDSS"
+      ],
+      "system": "CardioGuard-CDSS-v1.0"
+    },
+    "entry": [
+      {
+        "resource": {
+          "resourceType": "Patient",
+          "id": "PKM-YOG-2026-042",
+          "name": [
+            {
+              "text": "Tn. Budi Santoso (Worked Case)"
+            }
+          ],
+          "gender": "male"
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Observation",
+          "status": "final",
+          "code": {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "85354-9",
+                "display": "Blood pressure panel"
+              },
+              {
+                "system": "http://loinc.org",
+                "code": "65853-4",
+                "display": "Framingham 10-year CVD risk"
+              }
+            ]
+          },
+          "component": [
+            {
+              "code": {
+                "text": "Systolic BP"
+              },
+              "valueQuantity": {
+                "value": 164,
+                "unit": "mmHg"
+              }
+            },
+            {
+              "code": {
+                "text": "Diastolic BP"
+              },
+              "valueQuantity": {
+                "value": 98,
+                "unit": "mmHg"
+              }
+            },
+            {
+              "code": {
+                "text": "Total Cholesterol"
+              },
+              "valueQuantity": {
+                "value": 262,
+                "unit": "mg/dL"
+              }
+            },
+            {
+              "code": {
+                "text": "HDL Cholesterol"
+              },
+              "valueQuantity": {
+                "value": 36,
+                "unit": "mg/dL"
+              }
+            },
+            {
+              "code": {
+                "text": "Framingham 10-Yr CVD Risk"
+              },
+              "valueQuantity": {
+                "value": 85.08,
+                "unit": "%"
+              }
+            },
+            {
+              "code": {
+                "text": "CDSS Composite CF"
+              },
+              "valueQuantity": {
+                "value": 0.9813,
+                "unit": "CF"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "RiskAssessment",
+          "status": "final",
+          "prediction": [
+            {
+              "outcome": {
+                "text": "10-Year Cardiovascular Event"
+              },
+              "probabilityDecimal": 0.8508,
+              "qualitativeRisk": {
+                "text": "High"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Condition",
+          "clinicalStatus": {
+            "coding": [
+              {
+                "code": "provisional"
+              }
+            ]
+          },
+          "code": {
+            "coding": [
+              {
+                "system": "http://hl7.org/fhir/sid/icd-10",
+                "code": "I10",
+                "display": "Essential (primary) hypertension"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Condition",
+          "clinicalStatus": {
+            "coding": [
+              {
+                "code": "provisional"
+              }
+            ]
+          },
+          "code": {
+            "coding": [
+              {
+                "system": "http://hl7.org/fhir/sid/icd-10",
+                "code": "E78.5",
+                "display": "Hyperlipidemia, unspecified"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Condition",
+          "clinicalStatus": {
+            "coding": [
+              {
+                "code": "provisional"
+              }
+            ]
+          },
+          "code": {
+            "coding": [
+              {
+                "system": "http://hl7.org/fhir/sid/icd-10",
+                "code": "E78.6",
+                "display": "Lipoprotein deficiency (Low HDL)"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Condition",
+          "clinicalStatus": {
+            "coding": [
+              {
+                "code": "provisional"
+              }
+            ]
+          },
+          "code": {
+            "coding": [
+              {
+                "system": "http://hl7.org/fhir/sid/icd-10",
+                "code": "E11.9",
+                "display": "Type 2 diabetes mellitus without complications"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Condition",
+          "clinicalStatus": {
+            "coding": [
+              {
+                "code": "provisional"
+              }
+            ]
+          },
+          "code": {
+            "coding": [
+              {
+                "system": "http://hl7.org/fhir/sid/icd-10",
+                "code": "E66.9",
+                "display": "Obesity, unspecified"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Condition",
+          "clinicalStatus": {
+            "coding": [
+              {
+                "code": "provisional"
+              }
+            ]
+          },
+          "code": {
+            "coding": [
+              {
+                "system": "http://hl7.org/fhir/sid/icd-10",
+                "code": "E88.81",
+                "display": "Metabolic syndrome"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Condition",
+          "clinicalStatus": {
+            "coding": [
+              {
+                "code": "provisional"
+              }
+            ]
+          },
+          "code": {
+            "coding": [
+              {
+                "system": "http://hl7.org/fhir/sid/icd-10",
+                "code": "Z87.891",
+                "display": "Personal history of nicotine dependence / Tobacco exposure"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Condition",
+          "clinicalStatus": {
+            "coding": [
+              {
+                "code": "provisional"
+              }
+            ]
+          },
+          "code": {
+            "coding": [
+              {
+                "system": "http://hl7.org/fhir/sid/icd-10",
+                "code": "F17.2",
+                "display": "Nicotine dependence"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Condition",
+          "clinicalStatus": {
+            "coding": [
+              {
+                "code": "provisional"
+              }
+            ]
+          },
+          "code": {
+            "coding": [
+              {
+                "system": "http://hl7.org/fhir/sid/icd-10",
+                "code": "Z13.6",
+                "display": "Encounter for screening for cardiovascular disorders"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Condition",
+          "clinicalStatus": {
+            "coding": [
+              {
+                "code": "provisional"
+              }
+            ]
+          },
+          "code": {
+            "coding": [
+              {
+                "system": "http://hl7.org/fhir/sid/icd-10",
+                "code": "I25.9",
+                "display": "Chronic ischemic heart disease, unspecified"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Condition",
+          "clinicalStatus": {
+            "coding": [
+              {
+                "code": "provisional"
+              }
+            ]
+          },
+          "code": {
+            "coding": [
+              {
+                "system": "http://hl7.org/fhir/sid/icd-10",
+                "code": "I20.9",
+                "display": "Angina pectoris, unspecified"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

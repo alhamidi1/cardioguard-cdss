@@ -1,0 +1,17 @@
+# Dependencies & Build Artifacts
+node_modules/
+prototype/node_modules/
+prototype/dist/
+.vite/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Secrets & OS
+.env
+.env.*
+.DS_Store
+*.log
