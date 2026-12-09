@@ -3,9 +3,10 @@
 **Course:** Medical Informatics Application Development - A (Informatics IP, Universitas Islam Indonesia)  
 **Lecturer:** Dr. Sri Kusumadewi, S.Si., M.T.  
 **Group Members:**
-1. Abdullah Al-Hamidi (`24523229`)
+1. Abdullah Noman Mohammed Al-Hamidi (`24523229`)
 2. Hilman Dhafin Rasyadi (`24523032`)
-3. M Daffa Fadillah (`24523215`)
+3. La Ode Julfikar (`24523077`)
+4. Mohammed Aatef Abdula-Moula Saleh (`24523270`)
 
 **Live Interactive Prototype:** https://alhamidi1.github.io/cardioguard-cdss/  
 **GitHub Repository:** https://github.com/alhamidi1/cardioguard-cdss
