@@ -1,80 +1,25 @@
 import { PRESET_PATIENTS, PatientFacts } from '../engine/cdss';
 
-export type UserRole = 'nurse' | 'doctor' | 'pharmacist' | 'cardiologist' | 'admin';
-
-export interface RoleProfile {
-  id: UserRole;
-  label: string;
-  clinicianName: string;
-  unit: string;
-  queueTitle: string;
-  queueSubtitle: string;
-  navQueueLabel: string;
-  canRegister: boolean;
-  canSeeSystemQa: boolean;
-}
-
-export const ROLE_PROFILES: Record<UserRole, RoleProfile> = {
-  nurse: {
-    id: 'nurse',
-    label: 'Puskesmas Nurse',
-    clinicianName: 'Ns. Ratna Dewi, S.Kep',
-    unit: 'Triage Desk • Klaster 3',
-    queueTitle: 'Triage Queue',
-    queueSubtitle: 'Record vitals, labs, and symptoms, then route patients to the doctor',
-    navQueueLabel: 'Triage Queue',
-    canRegister: true,
-    canSeeSystemQa: false,
-  },
-  doctor: {
-    id: 'doctor',
-    label: 'General Practitioner',
-    clinicianName: 'dr. Ahmad Fauzi',
-    unit: 'Puskesmas Depok III • GP',
-    queueTitle: 'Outpatient Queue',
-    queueSubtitle: 'Adult & elderly screening clinic (ILP Klaster 3) • Morning shift',
-    navQueueLabel: 'Patient Queue',
-    canRegister: true,
-    canSeeSystemQa: true,
-  },
-  pharmacist: {
-    id: 'pharmacist',
-    label: 'Clinical Pharmacist',
-    clinicianName: 'apt. Dini Kusuma, S.Farm',
-    unit: 'Outpatient Pharmacy Unit',
-    queueTitle: 'Pharmacy Queue',
-    queueSubtitle: 'Verify prescribed blood pressure & cholesterol orders before dispensing',
-    navQueueLabel: 'Pharmacy Queue',
-    canRegister: false,
-    canSeeSystemQa: false,
-  },
-  cardiologist: {
-    id: 'cardiologist',
-    label: 'Cardiologist (SpJP)',
-    clinicianName: 'dr. Hendra Gunawan, Sp.JP',
-    unit: 'Hospital Cardiology Clinic',
-    queueTitle: 'Referral Inbox',
-    queueSubtitle: 'Urgent and high-risk primary-care referrals routed from Puskesmas',
-    navQueueLabel: 'Referral Inbox',
-    canRegister: false,
-    canSeeSystemQa: false,
-  },
-  admin: {
-    id: 'admin',
-    label: 'Medical Records & QA',
-    clinicianName: 'Rizky Pratama, A.Md.RMIK',
-    unit: 'Coding & SATUSEHAT Unit',
-    queueTitle: 'Records & Coding',
-    queueSubtitle: 'Audit ICD-10 diagnoses and sync HL7 FHIR R4 bundles to SATUSEHAT',
-    navQueueLabel: 'Records & Coding',
-    canRegister: false,
-    canSeeSystemQa: true,
-  },
-};
-
 export type VisitStatus = 'Waiting' | 'Ready for GP' | 'In Consult' | 'Completed';
 export type PharmacyStatus = 'None' | 'Pending Dispense' | 'Dispensed';
 export type ReferralStatus = 'None' | 'Referred' | 'Accepted';
+
+export type CareTeamStepId = 'nurse' | 'doctor' | 'pharmacy' | 'specialist' | 'satusehat';
+
+export interface CareTeamStepMeta {
+  id: CareTeamStepId;
+  stepNumber: number;
+  label: string;
+  clinician: string;
+}
+
+export const CARE_TEAM_STEPS: CareTeamStepMeta[] = [
+  { id: 'nurse', stepNumber: 1, label: '1. Nurse Intake', clinician: 'Ns. Ratna Dewi' },
+  { id: 'doctor', stepNumber: 2, label: '2. Doctor Plan', clinician: 'dr. Ahmad Fauzi' },
+  { id: 'pharmacy', stepNumber: 3, label: '3. Pharmacy Rx', clinician: 'apt. Dini Kusuma' },
+  { id: 'specialist', stepNumber: 4, label: '4. Heart Specialist', clinician: 'dr. Hendra Gunawan, Sp.JP' },
+  { id: 'satusehat', stepNumber: 5, label: '5. SATUSEHAT Sync', clinician: 'Rizky Pratama, RMIK' },
+];
 
 export interface ClinicVisit {
   facts: PatientFacts;
@@ -96,8 +41,7 @@ export interface ClinicVisit {
   checkedActions: string[];
 }
 
-const STORAGE_KEY = 'cardioguard_visits_v3';
-const ROLE_STORAGE_KEY = 'cardioguard_active_role';
+const STORAGE_KEY = 'cardioguard_visits_v4';
 
 const PRESET_META: Record<
   string,
@@ -216,24 +160,6 @@ export function saveVisits(visits: ClinicVisit[]): void {
   }
 }
 
-export function loadActiveRole(): UserRole {
-  try {
-    const val = window.localStorage.getItem(ROLE_STORAGE_KEY) as UserRole | null;
-    if (val && val in ROLE_PROFILES) return val;
-  } catch {
-    // Ignore storage errors
-  }
-  return 'doctor';
-}
-
-export function saveActiveRole(role: UserRole): void {
-  try {
-    window.localStorage.setItem(ROLE_STORAGE_KEY, role);
-  } catch {
-    // Ignore storage errors
-  }
-}
-
 export function createNewVisit(
   existingCount: number,
   input: {
@@ -243,7 +169,6 @@ export function createNewVisit(
     sbp: number;
     dbp: number;
     chiefComplaint: string;
-    bpjsNo?: string;
   }
 ): ClinicVisit {
   const now = new Date();
@@ -282,8 +207,8 @@ export function createNewVisit(
     displayName: cleanName,
     queueNumber: qNum,
     arrivalTime: `${hh}:${mm}`,
-    chiefComplaint: input.chiefComplaint.trim() || 'Cardiovascular risk screening',
-    bpjsNo: input.bpjsNo?.trim() || `0004-2026-${seq}0`,
+    chiefComplaint: input.chiefComplaint.trim() || 'Heart risk checkup',
+    bpjsNo: `0004-2026-${seq}0`,
     visitStatus: 'Waiting',
     pharmacyStatus: 'None',
     referralStatus: 'None',
