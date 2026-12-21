@@ -1,16 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, Plus, Search } from 'lucide-react';
 import { RiskTier, runForwardChaining } from '../engine/cdss';
-import { ClinicVisit, VisitStatus } from '../data/clinicStore';
+import { ClinicVisit, ROLE_PROFILES, UserRole } from '../data/clinicStore';
 import { getBpFlag, getCholFlag, getHdlFlag } from '../utils/clinicalActions';
 
 interface QueuePageProps {
+  role: UserRole;
   visits: ClinicVisit[];
   onOpenChart: (patientId: string) => void;
   onRegisterClick: () => void;
 }
-
-type FilterTab = 'All' | 'Waiting' | 'Urgent' | 'Completed';
 
 const RISK_STYLES: Record<RiskTier, string> = {
   Low: 'bg-emerald-50 text-emerald-800 border-emerald-200',
@@ -18,19 +17,53 @@ const RISK_STYLES: Record<RiskTier, string> = {
   High: 'bg-red-50 text-red-800 border-red-200',
 };
 
-const STATUS_STYLES: Record<VisitStatus, string> = {
-  Waiting: 'bg-slate-100 text-slate-700',
-  'In Consult': 'bg-sky-50 text-sky-800 border border-sky-200',
-  Completed: 'bg-emerald-50 text-emerald-800 border border-emerald-200',
-};
+function statusBadge(visit: ClinicVisit, role: UserRole): { label: string; cls: string; time?: string } {
+  if (role === 'pharmacist') {
+    if (visit.pharmacyStatus === 'Pending Dispense') {
+      return { label: 'Pending Rx', cls: 'bg-amber-50 text-amber-800 border border-amber-200' };
+    }
+    if (visit.pharmacyStatus === 'Dispensed') {
+      return { label: 'Dispensed', cls: 'bg-emerald-50 text-emerald-800 border border-emerald-200', time: visit.dispensedAt };
+    }
+    return { label: 'No Orders', cls: 'bg-slate-100 text-slate-500' };
+  }
+  if (role === 'cardiologist') {
+    if (visit.referralStatus === 'Referred') {
+      return { label: 'Awaiting Review', cls: 'bg-red-50 text-red-800 border border-red-200' };
+    }
+    if (visit.referralStatus === 'Accepted') {
+      return { label: 'Accepted', cls: 'bg-emerald-50 text-emerald-800 border border-emerald-200', time: visit.referralAcceptedAt };
+    }
+    return { label: 'Not Referred', cls: 'bg-slate-100 text-slate-500' };
+  }
+  if (role === 'admin') {
+    if (visit.fhirSynced) {
+      return { label: 'Synced', cls: 'bg-emerald-50 text-emerald-800 border border-emerald-200', time: visit.fhirSyncedAt };
+    }
+    return { label: visit.visitStatus === 'Completed' ? 'Ready to Sync' : 'In Progress', cls: 'bg-amber-50 text-amber-800 border border-amber-200' };
+  }
+  // nurse / doctor
+  if (visit.visitStatus === 'Ready for GP') {
+    return { label: 'Ready for GP', cls: 'bg-teal-50 text-teal-800 border border-teal-200', time: visit.triagedAt };
+  }
+  if (visit.visitStatus === 'In Consult') {
+    return { label: 'In Consult', cls: 'bg-sky-50 text-sky-800 border border-sky-200' };
+  }
+  if (visit.visitStatus === 'Completed') {
+    return { label: 'Completed', cls: 'bg-emerald-50 text-emerald-800 border border-emerald-200', time: visit.signedAt };
+  }
+  return { label: 'Waiting', cls: 'bg-slate-100 text-slate-700' };
+}
 
 export const QueuePage: React.FC<QueuePageProps> = ({
+  role,
   visits,
   onOpenChart,
   onRegisterClick,
 }) => {
   const [query, setQuery] = useState('');
-  const [tab, setTab] = useState<FilterTab>('All');
+  const [tab, setTab] = useState<'Primary' | 'All'>('Primary');
+  const profile = ROLE_PROFILES[role];
 
   const evaluated = useMemo(
     () =>
@@ -44,19 +77,51 @@ export const QueuePage: React.FC<QueuePageProps> = ({
     [visits]
   );
 
-  const counts = useMemo(() => {
-    const active = evaluated.filter((e) => e.visit.visitStatus !== 'Completed').length;
-    const urgent = evaluated.filter((e) => e.isUrgent).length;
-    const completed = evaluated.filter((e) => e.visit.visitStatus === 'Completed').length;
-    return { active, urgent, completed };
-  }, [evaluated]);
+  const counters = useMemo(() => {
+    if (role === 'nurse') {
+      return [
+        { label: 'Waiting', value: visits.filter((v) => v.visitStatus === 'Waiting').length, tone: 'text-slate-900' },
+        { label: 'Sent to GP', value: visits.filter((v) => v.visitStatus !== 'Waiting').length, tone: 'text-teal-800' },
+        { label: 'Total Today', value: visits.length, tone: 'text-slate-700' },
+      ];
+    }
+    if (role === 'pharmacist') {
+      return [
+        { label: 'Pending Rx', value: visits.filter((v) => v.pharmacyStatus === 'Pending Dispense').length, tone: 'text-amber-700' },
+        { label: 'Dispensed', value: visits.filter((v) => v.pharmacyStatus === 'Dispensed').length, tone: 'text-emerald-800' },
+        { label: 'Total Visits', value: visits.length, tone: 'text-slate-700' },
+      ];
+    }
+    if (role === 'cardiologist') {
+      return [
+        { label: 'New Referrals', value: visits.filter((v) => v.referralStatus === 'Referred').length, tone: 'text-red-700' },
+        { label: 'Accepted', value: visits.filter((v) => v.referralStatus === 'Accepted').length, tone: 'text-emerald-800' },
+        { label: 'High Risk', value: evaluated.filter((e) => e.isUrgent).length, tone: 'text-slate-700' },
+      ];
+    }
+    if (role === 'admin') {
+      return [
+        { label: 'Ready to Sync', value: visits.filter((v) => v.visitStatus === 'Completed' && !v.fhirSynced).length, tone: 'text-amber-700' },
+        { label: 'Synced', value: visits.filter((v) => v.fhirSynced).length, tone: 'text-emerald-800' },
+        { label: 'Total Records', value: visits.length, tone: 'text-slate-700' },
+      ];
+    }
+    return [
+      { label: 'Active', value: visits.filter((v) => v.visitStatus !== 'Completed').length, tone: 'text-slate-900' },
+      { label: 'High Risk', value: evaluated.filter((e) => e.isUrgent).length, tone: 'text-red-700' },
+      { label: 'Completed', value: visits.filter((v) => v.visitStatus === 'Completed').length, tone: 'text-emerald-800' },
+    ];
+  }, [role, visits, evaluated]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return evaluated.filter(({ visit, isUrgent }) => {
-      if (tab === 'Waiting' && visit.visitStatus === 'Completed') return false;
-      if (tab === 'Urgent' && !isUrgent) return false;
-      if (tab === 'Completed' && visit.visitStatus !== 'Completed') return false;
+    return evaluated.filter(({ visit }) => {
+      if (tab === 'Primary') {
+        if (role === 'nurse' && visit.visitStatus !== 'Waiting') return false;
+        if (role === 'pharmacist' && visit.pharmacyStatus === 'None') return false;
+        if (role === 'cardiologist' && visit.referralStatus === 'None') return false;
+        if (role === 'admin' && visit.visitStatus !== 'Completed') return false;
+      }
       if (!q) return true;
       return (
         visit.displayName.toLowerCase().includes(q) ||
@@ -64,70 +129,85 @@ export const QueuePage: React.FC<QueuePageProps> = ({
         visit.chiefComplaint.toLowerCase().includes(q)
       );
     });
-  }, [evaluated, query, tab]);
+  }, [evaluated, query, tab, role]);
+
+  const primaryTabLabel = (() => {
+    if (role === 'nurse') return 'Waiting Triage';
+    if (role === 'pharmacist') return 'With Rx Orders';
+    if (role === 'cardiologist') return 'Referred Patients';
+    if (role === 'admin') return 'Completed Records';
+    return 'All Patients';
+  })();
+
+  const actionLabel = (() => {
+    if (role === 'nurse') return 'Start Triage';
+    if (role === 'pharmacist') return 'Review Meds';
+    if (role === 'cardiologist') return 'Review Referral';
+    if (role === 'admin') return 'Audit & Export';
+    return 'Open Chart';
+  })();
 
   return (
     <div className="space-y-5">
-      {/* Header Row */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">Outpatient Queue</h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Adult &amp; elderly screening clinic (ILP Klaster 3) &bull; Morning shift
-          </p>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900">{profile.queueTitle}</h1>
+          <p className="text-xs text-slate-500 mt-0.5">{profile.queueSubtitle}</p>
         </div>
 
-        {/* 3 Compact Shift Counters */}
         <div className="flex items-center divide-x divide-slate-200 rounded-md border border-slate-200 bg-white">
-          <div className="px-4 py-2">
-            <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Active</div>
-            <div className="font-clinical-mono text-lg font-semibold text-slate-900">{counts.active}</div>
-          </div>
-          <div className="px-4 py-2">
-            <div className="text-[10px] font-semibold uppercase tracking-wide text-red-600">High Risk</div>
-            <div className="font-clinical-mono text-lg font-semibold text-red-700">{counts.urgent}</div>
-          </div>
-          <div className="px-4 py-2">
-            <div className="text-[10px] font-semibold uppercase tracking-wide text-emerald-700">Completed</div>
-            <div className="font-clinical-mono text-lg font-semibold text-emerald-800">{counts.completed}</div>
-          </div>
+          {counters.map((c) => (
+            <div key={c.label} className="px-4 py-2">
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{c.label}</div>
+              <div className={`font-clinical-mono text-lg font-semibold ${c.tone}`}>{c.value}</div>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Main Queue Panel */}
       <div className="rounded-lg border border-slate-200 bg-white">
-        {/* Toolbar */}
         <div className="flex flex-col gap-3 border-b border-slate-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-1">
-            {(['All', 'Waiting', 'Urgent', 'Completed'] as FilterTab[]).map((t) => (
+            {role === 'doctor' ? (
               <button
-                key={t}
-                onClick={() => setTab(t)}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                  tab === t
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
+                onClick={() => setTab('All')}
+                className="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white cursor-pointer"
               >
-                {t}
+                All Visits ({visits.length})
               </button>
-            ))}
+            ) : (
+              <>
+                <button
+                  onClick={() => setTab('Primary')}
+                  className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
+                    tab === 'Primary' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  {primaryTabLabel}
+                </button>
+                <button
+                  onClick={() => setTab('All')}
+                  className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
+                    tab === 'All' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  All Patients ({visits.length})
+                </button>
+              </>
+            )}
           </div>
 
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1 sm:w-64">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search name, RM no., complaint..."
-                className="w-full rounded-md border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-1 focus:ring-teal-600"
-              />
-            </div>
+          <div className="relative sm:w-64">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search name, RM no., complaint..."
+              className="w-full rounded-md border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-1 focus:ring-teal-600"
+            />
           </div>
         </div>
 
-        {/* Queue Table */}
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-left">
             <thead>
@@ -145,13 +225,22 @@ export const QueuePage: React.FC<QueuePageProps> = ({
               {filtered.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-10 text-center text-slate-500">
-                    No matching patients found.{' '}
-                    <button
-                      onClick={onRegisterClick}
-                      className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline cursor-pointer"
-                    >
-                      <Plus className="h-3.5 w-3.5" /> Register a new patient
-                    </button>
+                    No patients in this view right now.{' '}
+                    {profile.canRegister ? (
+                      <button
+                        onClick={onRegisterClick}
+                        className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline cursor-pointer"
+                      >
+                        <Plus className="h-3.5 w-3.5" /> Register a new patient
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => setTab('All')}
+                        className="font-semibold text-teal-700 hover:underline cursor-pointer"
+                      >
+                        Show all patients
+                      </button>
+                    )}
                   </td>
                 </tr>
               ) : (
@@ -161,12 +250,10 @@ export const QueuePage: React.FC<QueuePageProps> = ({
                   const cholFlag = getCholFlag(p.total_chol);
                   const hdlFlag = getHdlFlag(p.hdl_chol, p.sex);
                   const ruleWord = fc.fired_rules_count === 1 ? 'rule' : 'rules';
+                  const st = statusBadge(visit, role);
 
                   return (
-                    <tr
-                      key={p.patient_id}
-                      className="transition-colors hover:bg-slate-50/80"
-                    >
+                    <tr key={p.patient_id} className="transition-colors hover:bg-slate-50/80">
                       <td className="py-3 pl-4 pr-3 align-top">
                         <div className="font-clinical-mono font-semibold text-slate-900">{visit.queueNumber}</div>
                         <div className="font-clinical-mono text-[10px] text-slate-400">{visit.arrivalTime}</div>
@@ -240,11 +327,11 @@ export const QueuePage: React.FC<QueuePageProps> = ({
                       </td>
 
                       <td className="px-3 py-3 align-top whitespace-nowrap">
-                        <span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${STATUS_STYLES[visit.visitStatus]}`}>
-                          {visit.visitStatus}
+                        <span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${st.cls}`}>
+                          {st.label}
                         </span>
-                        {visit.signedAt && (
-                          <div className="font-clinical-mono mt-0.5 text-[10px] text-slate-400">{visit.signedAt}</div>
+                        {st.time && (
+                          <div className="font-clinical-mono mt-0.5 text-[10px] text-slate-400">{st.time}</div>
                         )}
                       </td>
 
@@ -253,7 +340,7 @@ export const QueuePage: React.FC<QueuePageProps> = ({
                           onClick={() => onOpenChart(p.patient_id)}
                           className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 hover:border-teal-600 hover:text-teal-800 cursor-pointer"
                         >
-                          Open Chart <ArrowRight className="h-3 w-3" />
+                          {actionLabel} <ArrowRight className="h-3 w-3" />
                         </button>
                       </td>
                     </tr>

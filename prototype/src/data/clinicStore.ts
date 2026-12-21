@@ -1,6 +1,80 @@
 import { PRESET_PATIENTS, PatientFacts } from '../engine/cdss';
 
-export type VisitStatus = 'Waiting' | 'In Consult' | 'Completed';
+export type UserRole = 'nurse' | 'doctor' | 'pharmacist' | 'cardiologist' | 'admin';
+
+export interface RoleProfile {
+  id: UserRole;
+  label: string;
+  clinicianName: string;
+  unit: string;
+  queueTitle: string;
+  queueSubtitle: string;
+  navQueueLabel: string;
+  canRegister: boolean;
+  canSeeSystemQa: boolean;
+}
+
+export const ROLE_PROFILES: Record<UserRole, RoleProfile> = {
+  nurse: {
+    id: 'nurse',
+    label: 'Puskesmas Nurse',
+    clinicianName: 'Ns. Ratna Dewi, S.Kep',
+    unit: 'Triage Desk • Klaster 3',
+    queueTitle: 'Triage Queue',
+    queueSubtitle: 'Record vitals, labs, and symptoms, then route patients to the doctor',
+    navQueueLabel: 'Triage Queue',
+    canRegister: true,
+    canSeeSystemQa: false,
+  },
+  doctor: {
+    id: 'doctor',
+    label: 'General Practitioner',
+    clinicianName: 'dr. Ahmad Fauzi',
+    unit: 'Puskesmas Depok III • GP',
+    queueTitle: 'Outpatient Queue',
+    queueSubtitle: 'Adult & elderly screening clinic (ILP Klaster 3) • Morning shift',
+    navQueueLabel: 'Patient Queue',
+    canRegister: true,
+    canSeeSystemQa: true,
+  },
+  pharmacist: {
+    id: 'pharmacist',
+    label: 'Clinical Pharmacist',
+    clinicianName: 'apt. Dini Kusuma, S.Farm',
+    unit: 'Outpatient Pharmacy Unit',
+    queueTitle: 'Pharmacy Queue',
+    queueSubtitle: 'Verify prescribed blood pressure & cholesterol orders before dispensing',
+    navQueueLabel: 'Pharmacy Queue',
+    canRegister: false,
+    canSeeSystemQa: false,
+  },
+  cardiologist: {
+    id: 'cardiologist',
+    label: 'Cardiologist (SpJP)',
+    clinicianName: 'dr. Hendra Gunawan, Sp.JP',
+    unit: 'Hospital Cardiology Clinic',
+    queueTitle: 'Referral Inbox',
+    queueSubtitle: 'Urgent and high-risk primary-care referrals routed from Puskesmas',
+    navQueueLabel: 'Referral Inbox',
+    canRegister: false,
+    canSeeSystemQa: false,
+  },
+  admin: {
+    id: 'admin',
+    label: 'Medical Records & QA',
+    clinicianName: 'Rizky Pratama, A.Md.RMIK',
+    unit: 'Coding & SATUSEHAT Unit',
+    queueTitle: 'Records & Coding',
+    queueSubtitle: 'Audit ICD-10 diagnoses and sync HL7 FHIR R4 bundles to SATUSEHAT',
+    navQueueLabel: 'Records & Coding',
+    canRegister: false,
+    canSeeSystemQa: true,
+  },
+};
+
+export type VisitStatus = 'Waiting' | 'Ready for GP' | 'In Consult' | 'Completed';
+export type PharmacyStatus = 'None' | 'Pending Dispense' | 'Dispensed';
+export type ReferralStatus = 'None' | 'Referred' | 'Accepted';
 
 export interface ClinicVisit {
   facts: PatientFacts;
@@ -10,16 +84,39 @@ export interface ClinicVisit {
   chiefComplaint: string;
   bpjsNo: string;
   visitStatus: VisitStatus;
+  pharmacyStatus: PharmacyStatus;
+  referralStatus: ReferralStatus;
+  fhirSynced: boolean;
+  triagedAt?: string;
   signedBy?: string;
   signedAt?: string;
+  dispensedAt?: string;
+  referralAcceptedAt?: string;
+  fhirSyncedAt?: string;
   checkedActions: string[];
 }
 
-const STORAGE_KEY = 'cardioguard_visits_v2';
+const STORAGE_KEY = 'cardioguard_visits_v3';
+const ROLE_STORAGE_KEY = 'cardioguard_active_role';
 
 const PRESET_META: Record<
   string,
-  Pick<ClinicVisit, 'displayName' | 'queueNumber' | 'arrivalTime' | 'chiefComplaint' | 'bpjsNo' | 'visitStatus'>
+  Pick<
+    ClinicVisit,
+    | 'displayName'
+    | 'queueNumber'
+    | 'arrivalTime'
+    | 'chiefComplaint'
+    | 'bpjsNo'
+    | 'visitStatus'
+    | 'pharmacyStatus'
+    | 'referralStatus'
+    | 'fhirSynced'
+    | 'triagedAt'
+    | 'signedBy'
+    | 'signedAt'
+    | 'fhirSyncedAt'
+  >
 > = {
   'PKM-YOG-2026-042': {
     displayName: 'Tn. Budi Santoso',
@@ -27,7 +124,11 @@ const PRESET_META: Record<
     arrivalTime: '07:42',
     chiefComplaint: 'Chest tightness when walking uphill; BP follow-up',
     bpjsNo: '0002-1845-9201',
-    visitStatus: 'In Consult',
+    visitStatus: 'Ready for GP',
+    pharmacyStatus: 'None',
+    referralStatus: 'None',
+    fhirSynced: false,
+    triagedAt: '07:49 WIB',
   },
   'PKM-YOG-2026-019': {
     displayName: 'Ny. Siti Rahmawati',
@@ -36,6 +137,9 @@ const PRESET_META: Record<
     chiefComplaint: 'Routine BP & cholesterol check; mild fatigue',
     bpjsNo: '0001-7392-4418',
     visitStatus: 'Waiting',
+    pharmacyStatus: 'None',
+    referralStatus: 'None',
+    fhirSynced: false,
   },
   'PKM-YOG-2026-007': {
     displayName: 'Sdr. Andi Pratama',
@@ -44,6 +148,13 @@ const PRESET_META: Record<
     chiefComplaint: 'Annual adult health screening (ILP Klaster 3)',
     bpjsNo: '0003-5521-0934',
     visitStatus: 'Completed',
+    pharmacyStatus: 'None',
+    referralStatus: 'None',
+    fhirSynced: true,
+    triagedAt: '08:22 WIB',
+    signedBy: 'dr. Ahmad Fauzi',
+    signedAt: '08:31 WIB',
+    fhirSyncedAt: '08:34 WIB',
   },
   'PKM-YOG-2026-088': {
     displayName: 'Ny. Kartini Wijaya',
@@ -51,7 +162,13 @@ const PRESET_META: Record<
     arrivalTime: '08:27',
     chiefComplaint: 'Severe headache & dizziness; BP recheck',
     bpjsNo: '0001-9043-6612',
-    visitStatus: 'Waiting',
+    visitStatus: 'Completed',
+    pharmacyStatus: 'Pending Dispense',
+    referralStatus: 'Referred',
+    fhirSynced: false,
+    triagedAt: '08:30 WIB',
+    signedBy: 'dr. Ahmad Fauzi',
+    signedAt: '08:41 WIB',
   },
 };
 
@@ -67,8 +184,13 @@ export function createSeedVisits(): ClinicVisit[] {
       chiefComplaint: meta?.chiefComplaint ?? 'General cardiovascular screening',
       bpjsNo: meta?.bpjsNo ?? `0004-0000-00${idx + 1}`,
       visitStatus: meta?.visitStatus ?? 'Waiting',
-      signedBy: meta?.visitStatus === 'Completed' ? 'dr. Ahmad Fauzi' : undefined,
-      signedAt: meta?.visitStatus === 'Completed' ? '08:31 WIB' : undefined,
+      pharmacyStatus: meta?.pharmacyStatus ?? 'None',
+      referralStatus: meta?.referralStatus ?? 'None',
+      fhirSynced: meta?.fhirSynced ?? false,
+      triagedAt: meta?.triagedAt,
+      signedBy: meta?.signedBy,
+      signedAt: meta?.signedAt,
+      fhirSyncedAt: meta?.fhirSyncedAt,
       checkedActions: [],
     };
   });
@@ -94,10 +216,22 @@ export function saveVisits(visits: ClinicVisit[]): void {
   }
 }
 
-export function resetVisits(): ClinicVisit[] {
-  const seed = createSeedVisits();
-  saveVisits(seed);
-  return seed;
+export function loadActiveRole(): UserRole {
+  try {
+    const val = window.localStorage.getItem(ROLE_STORAGE_KEY) as UserRole | null;
+    if (val && val in ROLE_PROFILES) return val;
+  } catch {
+    // Ignore storage errors
+  }
+  return 'doctor';
+}
+
+export function saveActiveRole(role: UserRole): void {
+  try {
+    window.localStorage.setItem(ROLE_STORAGE_KEY, role);
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 export function createNewVisit(
@@ -151,6 +285,9 @@ export function createNewVisit(
     chiefComplaint: input.chiefComplaint.trim() || 'Cardiovascular risk screening',
     bpjsNo: input.bpjsNo?.trim() || `0004-2026-${seq}0`,
     visitStatus: 'Waiting',
+    pharmacyStatus: 'None',
+    referralStatus: 'None',
+    fhirSynced: false,
     checkedActions: [],
   };
 }
