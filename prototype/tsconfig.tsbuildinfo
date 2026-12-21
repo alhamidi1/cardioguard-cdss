@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/engine/cdss.test.ts","./src/engine/cdss.ts","./src/pages/credibilitypage.tsx","./src/pages/dashboardpage.tsx","./src/pages/inferencepage.tsx","./src/pages/intakepage.tsx","./src/pages/suspage.tsx"],"version":"5.7.3"}
+{"root":["./src/app.tsx","./src/main.tsx","./src/data/clinicstore.ts","./src/engine/cdss.test.ts","./src/engine/cdss.ts","./src/pages/patientchartpage.tsx","./src/pages/queuepage.tsx","./src/pages/usabilitypage.tsx","./src/pages/validationpage.tsx","./src/utils/clinicalactions.ts"],"version":"5.7.3"}
