@@ -1,4 +1,5 @@
 import { ForwardChainingResult, PatientFacts } from '../engine/cdss';
+import type { ClinicVisit, SoapNote } from '../data/clinicStore';
 
 export type ActionGroupKey = 'referral' | 'medications' | 'lifestyle' | 'monitoring';
 
@@ -8,6 +9,16 @@ export interface ClinicalActionItem {
   title: string;
   detail: string;
   priority: 'urgent' | 'high' | 'routine';
+  sourceRules: string[];
+}
+
+export interface RecommendedMedication {
+  id: string;
+  drug: string;
+  dosage: string;
+  frequency: string;
+  duration: string;
+  indication: string;
   sourceRules: string[];
 }
 
@@ -41,7 +52,7 @@ export function buildGroupedActions(fc: ForwardChainingResult): ClinicalActionIt
     items.push({
       id: 'act-spjp-ref',
       group: 'referral',
-      title: 'Refer to Heart Specialist (SpJP)',
+      title: 'Refer to Heart Specialist (Sp.JP)',
       detail: 'High 10-year risk or concerning chest pain / ECG findings. Send referral summary with recent ECG and lab panel.',
       priority: 'urgent',
       sourceRules: ['R26'],
@@ -189,6 +200,131 @@ export function buildGroupedActions(fc: ForwardChainingResult): ClinicalActionIt
   }
 
   return items;
+}
+
+/**
+ * Deterministic guideline-aligned Puskesmas / PERKI medication regimen cards
+ * derived strictly from fired rules.
+ */
+export function deriveRecommendedMedications(fc: ForwardChainingResult): RecommendedMedication[] {
+  const fired = new Set(fc.fired_rules.map((r) => r.rule_id));
+  const meds: RecommendedMedication[] = [];
+
+  if (fired.has('R05')) {
+    meds.push({
+      id: 'rx-bp-titration',
+      drug: 'Amlodipine / Valsartan dose titration',
+      dosage: 'Review adherence & step-up combo',
+      frequency: 'Oral once daily',
+      duration: '30 days',
+      indication: 'Uncontrolled BP on current therapy',
+      sourceRules: ['R05'],
+    });
+  } else if (fired.has('R02')) {
+    meds.push({
+      id: 'rx-amlodipine-dual',
+      drug: 'Amlodipine 5 mg',
+      dosage: '1 tablet',
+      frequency: 'Oral once daily',
+      duration: '30 days',
+      indication: 'Stage 2 Hypertension (dual therapy)',
+      sourceRules: ['R02'],
+    });
+    meds.push({
+      id: 'rx-lisinopril-dual',
+      drug: 'Lisinopril 10 mg',
+      dosage: '1 tablet',
+      frequency: 'Oral once daily',
+      duration: '30 days',
+      indication: 'Stage 2 Hypertension (ACEi + CCB)',
+      sourceRules: ['R02', 'R21'].filter((r) => fired.has(r)),
+    });
+  } else if (fired.has('R03') || fired.has('R21')) {
+    meds.push({
+      id: 'rx-amlodipine-start',
+      drug: 'Amlodipine 5 mg',
+      dosage: '1 tablet',
+      frequency: 'Oral once daily',
+      duration: '30 days',
+      indication: 'Stage 1 / Risk-Based Hypertension',
+      sourceRules: ['R03', 'R21'].filter((r) => fired.has(r)),
+    });
+  }
+
+  if (fired.has('R06')) {
+    meds.push({
+      id: 'rx-atorvastatin-40',
+      drug: 'Atorvastatin 40 mg',
+      dosage: '1 tablet',
+      frequency: 'Oral nightly',
+      duration: '30 days',
+      indication: 'High-intensity statin (TC ≥280 mg/dL)',
+      sourceRules: ['R06', 'R20'].filter((r) => fired.has(r)),
+    });
+  } else if (fired.has('R07') || fired.has('R20')) {
+    meds.push({
+      id: 'rx-atorvastatin-20',
+      drug: 'Atorvastatin 20 mg',
+      dosage: '1 tablet',
+      frequency: 'Oral nightly',
+      duration: '30 days',
+      indication: 'Moderate-intensity statin (ASCVD risk / DM)',
+      sourceRules: ['R07', 'R20'].filter((r) => fired.has(r)),
+    });
+  }
+
+  if (fired.has('R10')) {
+    meds.push({
+      id: 'rx-metformin-500',
+      drug: 'Metformin 500 mg',
+      dosage: '1 tablet',
+      frequency: 'Oral twice daily with meals',
+      duration: '30 days',
+      indication: 'Type 2 Diabetes (Prolanis DM follow-up)',
+      sourceRules: ['R10'],
+    });
+  }
+
+  return meds;
+}
+
+export function buildDefaultSoapDraft(visit: ClinicVisit, fc: ForwardChainingResult): SoapNote {
+  const p = visit.facts;
+  const actions = buildGroupedActions(fc);
+  const meds = deriveRecommendedMedications(fc);
+  const cpLabels: Record<number, string> = {
+    0: 'no chest pain reported',
+    1: 'typical angina-like chest pain',
+    2: 'atypical chest pain',
+    3: 'non-anginal chest pain',
+    4: 'asymptomatic / silent presentation',
+  };
+
+  const subjective = `${p.age}-year-old ${p.sex === 'M' ? 'male' : 'female'} presenting to Klaster 3 for: ${visit.chiefComplaint}. History: ${p.diabetes ? 'Type 2 diabetes (+), ' : 'no known diabetes, '}${p.smoker ? 'active smoker (+), ' : 'non-smoker, '}${p.on_bp_meds ? 'currently on antihypertensive medication.' : 'not on antihypertensive medication.'} Chest symptom screen: ${cpLabels[p.chest_pain_type] ?? 'none'}${p.exang ? ', triggered by exertion' : ''}. Allergies: ${visit.allergies.join(', ')}.`;
+
+  const objective = `BP: ${p.sbp}/${p.dbp} mmHg | BMI: ${p.bmi.toFixed(1)} kg/m² | Total Chol: ${p.total_chol ?? 'Not measured'} mg/dL | HDL: ${p.hdl_chol ?? 'Not measured'} mg/dL | Fasting Glucose: ${p.fasting_glucose ?? 'Not measured'} mg/dL | ECG ST drop (oldpeak): ${p.oldpeak} mm (slope ${p.slope}) | Max HR: ${p.thalach ?? '—'} bpm.\nFramingham 2008 10-Yr CVD Risk: ${fc.framingham_primary_pct.toFixed(1)}% (${fc.overall_risk_tier}) | Composite MYCIN CF: ${fc.composite_cvd_cf.toFixed(4)} (${fc.fired_rules_count}/28 rules fired).`;
+
+  const assessment = fc.icd10_codes.length > 0
+    ? fc.icd10_codes.map((c) => `- ${c.code}: ${c.description}`).join('\n')
+    : 'Low cardiovascular risk screening encounter — no acute diagnosis identified.';
+
+  const planLines: string[] = [];
+  if (meds.length > 0) {
+    planLines.push('Medications:');
+    meds.forEach((m) => planLines.push(`- ${m.drug} — ${m.dosage}, ${m.frequency} (${m.duration})`));
+  }
+  const otherActions = actions.filter((a) => a.group !== 'medications');
+  if (otherActions.length > 0) {
+    planLines.push('Clinical Actions & Referrals:');
+    otherActions.forEach((a) => planLines.push(`- ${a.title}`));
+  }
+
+  return {
+    subjective,
+    objective,
+    assessment,
+    plan: planLines.join('\n') || 'Continue healthy lifestyle habits and repeat annual screening in 12 months.',
+  };
 }
 
 export interface VitalFlag {
