@@ -26,7 +26,7 @@
 ---
 
 ## Part 2 — General Practitioner, Risk Gauge & 28 Rules (~2.5 min) — *Hilman*
-**Screen Action:** Click **`Switch to GP →`** right on the lock banner (or bottom-left **`Switch User`**) → click **`Patient Summary`** on **`Tn. Budi Santoso`**.
+**Screen Action:** Click **`Switch to GP →`** right on the lock banner (or bottom-left **`Switch User`**) → click **`Patient Summary`** on **`Tn. Budi Santoso`**. *(Tip: click the **collapse button** next to the brand logo in the dark sidebar anytime to fold it into a compact icon rail for extra chart space.)*
 
 > *"Thank you, Abdullah. Now signed in as **dr. Ahmad Fauzi (GP)**, the **Patient Summary** highlights everything immediately in our Elevated Clinical Bento layout:  
 > - **Circular 10-Year Risk Gauge:** **`85.1% High Risk`** (`Lipids Model`) vs **`75.0%`** (`BMI Backup` if a clinic has no lab), **`Composite CF 0.98`**, **`18/28 rules fired`**.  
