@@ -19,6 +19,8 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Pill,
   Plus,
   Search,
@@ -306,6 +308,13 @@ const AppShell: React.FC = () => {
   const [registerOpen, setRegisterOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('cardioguard_sidebar_collapsed_v1') === 'true';
+    } catch {
+      return false;
+    }
+  });
   const [globalQuery, setGlobalQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
 
@@ -313,6 +322,14 @@ const AppShell: React.FC = () => {
   const location = useLocation();
   const searchRef = useRef<HTMLDivElement>(null);
   const switchRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('cardioguard_sidebar_collapsed_v1', String(sidebarCollapsed));
+    } catch {
+      // ignore storage errors
+    }
+  }, [sidebarCollapsed]);
 
   useEffect(() => {
     saveVisits(visits);
@@ -613,8 +630,10 @@ const AppShell: React.FC = () => {
     openPatientChart(created.facts.patient_id, 'summary');
   };
 
-  const darkNavClass = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-all ${
+  const darkNavClass = (collapsed: boolean) => ({ isActive }: { isActive: boolean }) =>
+    `relative flex items-center ${
+      collapsed ? 'justify-center px-2 py-2.5' : 'justify-between gap-2 px-3 py-2.5'
+    } rounded-xl text-[13px] font-medium transition-all ${
       isActive
         ? 'bg-teal-500/15 text-teal-300 ring-1 ring-teal-400/30 shadow-xs font-semibold'
         : 'text-slate-300 hover:bg-white/5 hover:text-white'
@@ -634,28 +653,49 @@ const AppShell: React.FC = () => {
     },
   ];
 
-  const sidebarContent = (
+  const renderSidebar = (collapsed: boolean) => (
     <div className="midnight-sidebar flex h-full flex-col text-white">
-      {/* Brand */}
-      <button
-        type="button"
-        onClick={() => {
-          navigate('/');
-          setMobileNavOpen(false);
-        }}
-        className="flex items-center gap-3 border-b border-white/10 px-5 py-4 text-left cursor-pointer"
+      {/* Brand + Collapse Toggle */}
+      <div
+        className={`flex items-center border-b border-white/10 ${
+          collapsed ? 'flex-col justify-center gap-2 px-2 py-3.5' : 'justify-between gap-2 px-4 py-4'
+        }`}
       >
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-400 to-emerald-600 text-white shadow-md shadow-teal-900/40">
-          <Activity className="h-5 w-5" />
-        </div>
-        <div className="min-w-0">
-          <div className="truncate text-sm font-bold tracking-tight text-white">CardioGuard EHR</div>
-          <div className="truncate text-[10px] font-medium text-teal-300/80">Puskesmas Depok III</div>
-        </div>
-      </button>
+        <button
+          type="button"
+          onClick={() => {
+            navigate('/');
+            setMobileNavOpen(false);
+          }}
+          title={collapsed ? 'CardioGuard EHR — Puskesmas Depok III' : undefined}
+          className={`flex items-center text-left cursor-pointer ${
+            collapsed ? 'justify-center' : 'min-w-0 gap-3'
+          }`}
+        >
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-400 to-emerald-600 text-white shadow-md shadow-teal-900/40">
+            <Activity className="h-5 w-5" />
+          </div>
+          {!collapsed && (
+            <div className="min-w-0">
+              <div className="truncate text-sm font-bold tracking-tight text-white">CardioGuard EHR</div>
+              <div className="truncate text-[10px] font-medium text-teal-300/80">Puskesmas Depok III</div>
+            </div>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSidebarCollapsed((prev) => !prev)}
+          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          className="hidden lg:flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-300 transition-colors hover:bg-white/15 hover:text-white cursor-pointer"
+        >
+          {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+        </button>
+      </div>
 
       {/* Navigation */}
-      <nav className="flex flex-1 flex-col overflow-y-auto px-3 py-4 space-y-5">
+      <nav className={`flex flex-1 flex-col overflow-y-auto py-4 space-y-5 ${collapsed ? 'px-2' : 'px-3'}`}>
         {isPatientRoute && activePatient ? (
           <>
             <div>
@@ -665,22 +705,32 @@ const AppShell: React.FC = () => {
                   navigate('/');
                   setMobileNavOpen(false);
                 }}
-                className="mb-4 flex w-full items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 cursor-pointer"
+                title="Back to Clinic Queue"
+                className={`mb-4 flex w-full items-center rounded-xl border border-white/10 bg-white/5 text-xs font-semibold text-slate-200 hover:bg-white/10 cursor-pointer ${
+                  collapsed ? 'justify-center p-2.5' : 'gap-2 px-3 py-2'
+                }`}
               >
-                <ArrowLeft className="h-3.5 w-3.5" /> Clinic Queue
+                <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+                {!collapsed && <span>Clinic Queue</span>}
               </button>
-              <div className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-                Patient Chart
-              </div>
+              {!collapsed && (
+                <div className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                  Patient Chart
+                </div>
+              )}
               <div className="space-y-1">
                 {chartRailItems.map((item) => {
                   const isActive = currentChartTab === item.key;
+                  const tooltip = item.badge ? `${item.label} (${item.badge})` : item.label;
                   return (
                     <button
                       key={item.key}
                       type="button"
                       onClick={() => openPatientChart(activePatient.facts.patient_id, item.key)}
-                      className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] transition-all cursor-pointer ${
+                      title={collapsed ? tooltip : undefined}
+                      className={`relative flex w-full items-center rounded-xl text-[13px] transition-all cursor-pointer ${
+                        collapsed ? 'justify-center px-2 py-2.5' : 'justify-between gap-2 px-3 py-2.5 text-left'
+                      } ${
                         isActive
                           ? 'bg-teal-500/15 text-teal-300 ring-1 ring-teal-400/30 shadow-xs font-semibold'
                           : 'text-slate-300 hover:bg-white/5 hover:text-white font-medium'
@@ -688,12 +738,15 @@ const AppShell: React.FC = () => {
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
                         {item.icon}
-                        <span className="truncate">{item.label}</span>
+                        {!collapsed && <span className="truncate">{item.label}</span>}
                       </span>
-                      {item.badge && (
+                      {item.badge && !collapsed && (
                         <span className="font-clinical-mono rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-teal-200">
                           {item.badge}
                         </span>
+                      )}
+                      {item.badge && collapsed && (
+                        <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-teal-400 ring-2 ring-slate-900" />
                       )}
                     </button>
                   );
@@ -702,18 +755,44 @@ const AppShell: React.FC = () => {
             </div>
 
             <div className="border-t border-white/10 pt-4">
-              <div className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-                Clinic Modules
-              </div>
+              {!collapsed && (
+                <div className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                  Clinic Modules
+                </div>
+              )}
               <div className="space-y-1">
-                <NavLink to="/pharmacy" className={darkNavClass} onClick={() => setMobileNavOpen(false)}>
-                  <span className="flex items-center gap-2.5"><Pill className="h-4 w-4" /> Pharmacy</span>
+                <NavLink
+                  to="/pharmacy"
+                  className={darkNavClass(collapsed)}
+                  title={collapsed ? 'Pharmacy' : undefined}
+                  onClick={() => setMobileNavOpen(false)}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Pill className="h-4 w-4 shrink-0" />
+                    {!collapsed && <span>Pharmacy</span>}
+                  </span>
                 </NavLink>
-                <NavLink to="/referrals" className={darkNavClass} onClick={() => setMobileNavOpen(false)}>
-                  <span className="flex items-center gap-2.5"><Stethoscope className="h-4 w-4" /> Sp.JP Referrals</span>
+                <NavLink
+                  to="/referrals"
+                  className={darkNavClass(collapsed)}
+                  title={collapsed ? 'Sp.JP Referrals' : undefined}
+                  onClick={() => setMobileNavOpen(false)}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Stethoscope className="h-4 w-4 shrink-0" />
+                    {!collapsed && <span>Sp.JP Referrals</span>}
+                  </span>
                 </NavLink>
-                <NavLink to="/satusehat" className={darkNavClass} onClick={() => setMobileNavOpen(false)}>
-                  <span className="flex items-center gap-2.5"><CloudUpload className="h-4 w-4" /> SATUSEHAT</span>
+                <NavLink
+                  to="/satusehat"
+                  className={darkNavClass(collapsed)}
+                  title={collapsed ? 'SATUSEHAT' : undefined}
+                  onClick={() => setMobileNavOpen(false)}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <CloudUpload className="h-4 w-4 shrink-0" />
+                    {!collapsed && <span>SATUSEHAT</span>}
+                  </span>
                 </NavLink>
               </div>
             </div>
@@ -721,60 +800,133 @@ const AppShell: React.FC = () => {
         ) : (
           <>
             <div>
-              <div className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-                Clinical Operations
-              </div>
+              {!collapsed && (
+                <div className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                  Clinical Operations
+                </div>
+              )}
               <div className="space-y-1">
-                <NavLink to="/" end className={darkNavClass} onClick={() => setMobileNavOpen(false)}>
-                  <span className="flex items-center gap-2.5"><Users className="h-4 w-4" /> Outpatient Queue</span>
-                  {activeVisitsBadge > 0 && (
-                    <span className="font-clinical-mono rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-slate-200">
-                      {activeVisitsBadge}
-                    </span>
-                  )}
+                <NavLink
+                  to="/"
+                  end
+                  className={darkNavClass(collapsed)}
+                  title={collapsed ? `Outpatient Queue${activeVisitsBadge > 0 ? ` (${activeVisitsBadge})` : ''}` : undefined}
+                  onClick={() => setMobileNavOpen(false)}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Users className="h-4 w-4 shrink-0" />
+                    {!collapsed && <span>Outpatient Queue</span>}
+                  </span>
+                  {activeVisitsBadge > 0 &&
+                    (collapsed ? (
+                      <span className="font-clinical-mono absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-teal-500 px-1 text-[9px] font-bold text-slate-950 ring-2 ring-slate-900">
+                        {activeVisitsBadge}
+                      </span>
+                    ) : (
+                      <span className="font-clinical-mono rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-slate-200">
+                        {activeVisitsBadge}
+                      </span>
+                    ))}
                 </NavLink>
-                <NavLink to="/pharmacy" className={darkNavClass} onClick={() => setMobileNavOpen(false)}>
-                  <span className="flex items-center gap-2.5"><Pill className="h-4 w-4" /> Pharmacy Queue</span>
-                  {pharmacyBadge > 0 && (
-                    <span className="font-clinical-mono rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
-                      {pharmacyBadge}
-                    </span>
-                  )}
+                <NavLink
+                  to="/pharmacy"
+                  className={darkNavClass(collapsed)}
+                  title={collapsed ? `Pharmacy Queue${pharmacyBadge > 0 ? ` (${pharmacyBadge})` : ''}` : undefined}
+                  onClick={() => setMobileNavOpen(false)}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Pill className="h-4 w-4 shrink-0" />
+                    {!collapsed && <span>Pharmacy Queue</span>}
+                  </span>
+                  {pharmacyBadge > 0 &&
+                    (collapsed ? (
+                      <span className="font-clinical-mono absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-400 px-1 text-[9px] font-bold text-slate-950 ring-2 ring-slate-900">
+                        {pharmacyBadge}
+                      </span>
+                    ) : (
+                      <span className="font-clinical-mono rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+                        {pharmacyBadge}
+                      </span>
+                    ))}
                 </NavLink>
-                <NavLink to="/referrals" className={darkNavClass} onClick={() => setMobileNavOpen(false)}>
-                  <span className="flex items-center gap-2.5"><Stethoscope className="h-4 w-4" /> Sp.JP Referrals</span>
-                  {referralBadge > 0 && (
-                    <span className="font-clinical-mono rounded-full bg-rose-500/20 px-2 py-0.5 text-[10px] font-semibold text-rose-300">
-                      {referralBadge}
-                    </span>
-                  )}
+                <NavLink
+                  to="/referrals"
+                  className={darkNavClass(collapsed)}
+                  title={collapsed ? `Sp.JP Referrals${referralBadge > 0 ? ` (${referralBadge})` : ''}` : undefined}
+                  onClick={() => setMobileNavOpen(false)}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Stethoscope className="h-4 w-4 shrink-0" />
+                    {!collapsed && <span>Sp.JP Referrals</span>}
+                  </span>
+                  {referralBadge > 0 &&
+                    (collapsed ? (
+                      <span className="font-clinical-mono absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-400 px-1 text-[9px] font-bold text-slate-950 ring-2 ring-slate-900">
+                        {referralBadge}
+                      </span>
+                    ) : (
+                      <span className="font-clinical-mono rounded-full bg-rose-500/20 px-2 py-0.5 text-[10px] font-semibold text-rose-300">
+                        {referralBadge}
+                      </span>
+                    ))}
                 </NavLink>
-                <NavLink to="/satusehat" className={darkNavClass} onClick={() => setMobileNavOpen(false)}>
-                  <span className="flex items-center gap-2.5"><CloudUpload className="h-4 w-4" /> SATUSEHAT</span>
-                  {unsyncedBadge > 0 && (
-                    <span className="font-clinical-mono rounded-full bg-indigo-500/20 px-2 py-0.5 text-[10px] font-semibold text-indigo-300">
-                      {unsyncedBadge}
-                    </span>
-                  )}
+                <NavLink
+                  to="/satusehat"
+                  className={darkNavClass(collapsed)}
+                  title={collapsed ? `SATUSEHAT${unsyncedBadge > 0 ? ` (${unsyncedBadge})` : ''}` : undefined}
+                  onClick={() => setMobileNavOpen(false)}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <CloudUpload className="h-4 w-4 shrink-0" />
+                    {!collapsed && <span>SATUSEHAT</span>}
+                  </span>
+                  {unsyncedBadge > 0 &&
+                    (collapsed ? (
+                      <span className="font-clinical-mono absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-indigo-400 px-1 text-[9px] font-bold text-slate-950 ring-2 ring-slate-900">
+                        {unsyncedBadge}
+                      </span>
+                    ) : (
+                      <span className="font-clinical-mono rounded-full bg-indigo-500/20 px-2 py-0.5 text-[10px] font-semibold text-indigo-300">
+                        {unsyncedBadge}
+                      </span>
+                    ))}
                 </NavLink>
               </div>
             </div>
 
             <div className="border-t border-white/10 pt-4">
-              <div className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-                Quality &amp; Evaluation
-              </div>
+              {!collapsed && (
+                <div className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                  Quality &amp; Evaluation
+                </div>
+              )}
               <div className="space-y-1">
-                <NavLink to="/validation" className={darkNavClass} onClick={() => setMobileNavOpen(false)}>
-                  <span className="flex items-center gap-2.5"><BarChart2 className="h-4 w-4" /> Model Validation</span>
+                <NavLink
+                  to="/validation"
+                  className={darkNavClass(collapsed)}
+                  title={collapsed ? 'Model Validation' : undefined}
+                  onClick={() => setMobileNavOpen(false)}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <BarChart2 className="h-4 w-4 shrink-0" />
+                    {!collapsed && <span>Model Validation</span>}
+                  </span>
                 </NavLink>
-                <NavLink to="/usability" className={darkNavClass} onClick={() => setMobileNavOpen(false)}>
-                  <span className="flex items-center gap-2.5"><ClipboardCheck className="h-4 w-4" /> Usability (SUS)</span>
+                <NavLink
+                  to="/usability"
+                  className={darkNavClass(collapsed)}
+                  title={collapsed ? 'Usability (SUS)' : undefined}
+                  onClick={() => setMobileNavOpen(false)}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <ClipboardCheck className="h-4 w-4 shrink-0" />
+                    {!collapsed && <span>Usability (SUS)</span>}
+                  </span>
                 </NavLink>
               </div>
             </div>
 
-            {activePatient && (
+            {!collapsed && activePatient && (
               <div className="pt-2">
                 <button
                   type="button"
@@ -798,9 +950,13 @@ const AppShell: React.FC = () => {
       </nav>
 
       {/* Pinned Bottom Active Staff Card + Quick Switch User */}
-      <div ref={switchRef} className="relative border-t border-white/10 p-3">
+      <div ref={switchRef} className={`relative border-t border-white/10 ${collapsed ? 'p-2' : 'p-3'}`}>
         {switcherOpen && (
-          <div className="absolute bottom-full left-3 right-3 mb-2 overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
+          <div
+            className={`absolute bottom-full mb-2 overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl z-50 ${
+              collapsed ? 'left-2 w-[232px]' : 'left-3 right-3'
+            }`}
+          >
             <div className="border-b border-white/10 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
               Switch Signed-In Role
             </div>
@@ -836,35 +992,57 @@ const AppShell: React.FC = () => {
           </div>
         )}
 
-        <div className="rounded-xl border border-white/10 bg-white/5 p-2.5">
-          <div className="flex items-center gap-2.5">
-            <div
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${activeClinician.accentFrom} ${activeClinician.accentTo} text-xs font-bold text-white shadow-sm`}
-            >
-              {activeClinician.initials}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-xs font-bold text-white">{activeClinician.name}</div>
-              <div className="truncate text-[10px] text-slate-400">{activeClinician.title}</div>
-            </div>
-          </div>
-          <div className="mt-2.5 grid grid-cols-2 gap-1.5">
+        {collapsed ? (
+          <div className="flex flex-col items-center gap-2">
             <button
               type="button"
               onClick={() => setSwitcherOpen((prev) => !prev)}
-              className="rounded-lg bg-white/10 py-1.5 text-[10px] font-semibold text-white hover:bg-white/20 cursor-pointer"
+              title={`${activeClinician.name} (${activeClinician.title}) — Switch User`}
+              className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${activeClinician.accentFrom} ${activeClinician.accentTo} text-xs font-bold text-white shadow-sm ring-1 ring-white/20 hover:ring-teal-300/60 cursor-pointer`}
             >
-              Switch User
+              {activeClinician.initials}
             </button>
             <button
               type="button"
               onClick={handleSignOut}
-              className="rounded-lg border border-white/10 py-1.5 text-[10px] font-semibold text-slate-300 hover:bg-rose-500/20 hover:text-rose-200 cursor-pointer"
+              title="Sign Out"
+              aria-label="Sign Out"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-300 hover:bg-rose-500/20 hover:text-rose-200 cursor-pointer"
             >
-              Sign Out
+              <LogOut className="h-4 w-4" />
             </button>
           </div>
-        </div>
+        ) : (
+          <div className="rounded-xl border border-white/10 bg-white/5 p-2.5">
+            <div className="flex items-center gap-2.5">
+              <div
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${activeClinician.accentFrom} ${activeClinician.accentTo} text-xs font-bold text-white shadow-sm`}
+              >
+                {activeClinician.initials}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-xs font-bold text-white">{activeClinician.name}</div>
+                <div className="truncate text-[10px] text-slate-400">{activeClinician.title}</div>
+              </div>
+            </div>
+            <div className="mt-2.5 grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => setSwitcherOpen((prev) => !prev)}
+                className="rounded-lg bg-white/10 py-1.5 text-[10px] font-semibold text-white hover:bg-white/20 cursor-pointer"
+              >
+                Switch User
+              </button>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="rounded-lg border border-white/10 py-1.5 text-[10px] font-semibold text-slate-300 hover:bg-rose-500/20 hover:text-rose-200 cursor-pointer"
+              >
+                Sign Out
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -872,20 +1050,28 @@ const AppShell: React.FC = () => {
   return (
     <div className="flex min-h-screen">
       {/* Desktop Midnight Sidebar */}
-      <aside className="hidden w-[244px] shrink-0 lg:fixed lg:inset-y-0 lg:flex lg:flex-col no-print">
-        {sidebarContent}
+      <aside
+        className={`hidden shrink-0 transition-[width] duration-200 lg:fixed lg:inset-y-0 lg:z-40 lg:flex lg:flex-col no-print ${
+          sidebarCollapsed ? 'w-[72px]' : 'w-[244px]'
+        }`}
+      >
+        {renderSidebar(sidebarCollapsed)}
       </aside>
 
       {/* Mobile Drawer */}
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div className="fixed inset-0 bg-slate-950/60" onClick={() => setMobileNavOpen(false)} />
-          <div className="relative z-10 flex w-[256px] flex-col">{sidebarContent}</div>
+          <div className="relative z-10 flex w-[256px] flex-col">{renderSidebar(false)}</div>
         </div>
       )}
 
       {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col lg:pl-[244px]">
+      <div
+        className={`flex min-w-0 flex-1 flex-col transition-[padding] duration-200 ${
+          sidebarCollapsed ? 'lg:pl-[72px]' : 'lg:pl-[244px]'
+        }`}
+      >
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-md shadow-2xs sm:px-6 no-print">
           <div className="flex items-center gap-3 min-w-0 flex-1">
             <button
