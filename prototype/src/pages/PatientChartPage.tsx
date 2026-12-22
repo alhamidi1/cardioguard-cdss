@@ -13,7 +13,6 @@ import {
   Download,
   FileJson,
   FileText,
-  Info,
   Pill,
   Plus,
   Printer,
@@ -37,6 +36,7 @@ import {
 import {
   ClinicVisit,
   ClinicianProfile,
+  ClinicianRole,
   CustomMedOrder,
   SoapNote,
   formatTimeWib,
@@ -55,6 +55,12 @@ import {
   getGlucoseFlag,
   getHdlFlag,
 } from '../utils/clinicalActions';
+import {
+  CircularRiskGauge,
+  RiskFactorBars,
+  RoleLockNotice,
+  TrendSparkline,
+} from '../components/ClinicalVisuals';
 
 export type ChartTab = 'summary' | 'vitals' | 'soap' | 'meds' | 'referral' | 'rules';
 
@@ -63,6 +69,7 @@ interface PatientChartPageProps {
   activeTab: ChartTab;
   activeClinician: ClinicianProfile;
   onChangeTab: (tab: ChartTab) => void;
+  onSwitchRole: (role: ClinicianRole) => void;
   onUpdateFacts: (facts: PatientFacts) => void;
   onSaveVitalsToTimeline: (summary: string) => void;
   onToggleAction: (actionId: string) => void;
@@ -78,16 +85,16 @@ interface PatientChartPageProps {
 const RISK_PILL: Record<RiskTier, string> = {
   Low: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   Moderate: 'bg-amber-50 text-amber-800 border-amber-200',
-  High: 'bg-red-50 text-red-800 border-red-200',
+  High: 'bg-rose-50 text-rose-800 border-rose-200',
 };
 
 const FlagBadge: React.FC<{ flag: VitalFlag | null }> = ({ flag }) => {
   if (!flag || flag.tone === 'normal') return null;
   return (
     <span
-      className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${
+      className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
         flag.tone === 'critical'
-          ? 'border-red-200 bg-red-50 text-red-700'
+          ? 'border-rose-200 bg-rose-50 text-rose-700'
           : 'border-amber-200 bg-amber-50 text-amber-800'
       }`}
     >
@@ -101,6 +108,7 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
   activeTab,
   activeClinician,
   onChangeTab,
+  onSwitchRole,
   onUpdateFacts,
   onSaveVitalsToTimeline,
   onToggleAction,
@@ -114,7 +122,6 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
 }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerEcgOpen, setDrawerEcgOpen] = useState(false);
-  const [refInfoOpen, setRefInfoOpen] = useState(false);
   const [goal, setGoal] = useState<HypothesisId>('H_URGENT_REFERRAL');
   const [showAllRules, setShowAllRules] = useState(false);
   const [copiedFhir, setCopiedFhir] = useState(false);
@@ -122,12 +129,12 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
   const [allergyChecked, setAllergyChecked] = useState(false);
   const [doseChecked, setDoseChecked] = useState(false);
 
-  // Custom prescription form state
   const [newDrug, setNewDrug] = useState('');
   const [newDosage, setNewDosage] = useState('1 tablet');
   const [newFreq, setNewFreq] = useState('Oral once daily');
   const [newIndication, setNewIndication] = useState('');
 
+  const perms = activeClinician.permissions;
   const patient = visit.facts;
   const fc = useMemo(() => runForwardChaining(patient), [patient]);
   const bc = useMemo(() => runBackwardChaining(patient, goal), [patient, goal]);
@@ -140,7 +147,6 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
     [fhirBundle]
   );
 
-  // Editable SOAP state synced when switching patient
   const defaultSoap = useMemo(() => buildDefaultSoapDraft(visit, fc), [visit, fc]);
   const [soapDraft, setSoapDraft] = useState<SoapNote>(() =>
     visit.soapNote.subjective || visit.soapNote.objective || visit.soapNote.assessment || visit.soapNote.plan
@@ -169,7 +175,23 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
   const fbgFlag = getGlucoseFlag(patient.fasting_glucose, patient.diabetes);
   const bmiFlag = getBmiFlag(patient.bmi);
 
+  // Longitudinal sparkline arrays (oldest → today)
+  const bpSeries = useMemo(() => {
+    const hist = [...visit.priorVitals].reverse().map((v) => v.sbp);
+    return [...hist, patient.sbp];
+  }, [visit.priorVitals, patient.sbp]);
+
+  const cholSeries = useMemo(() => {
+    const hist = [...visit.priorVitals]
+      .reverse()
+      .map((v) => v.total_chol)
+      .filter((n): n is number => n !== null);
+    if (patient.total_chol !== null) return [...hist, patient.total_chol];
+    return hist.length > 0 ? hist : [0];
+  }, [visit.priorVitals, patient.total_chol]);
+
   const update = <K extends keyof PatientFacts>(key: K, value: PatientFacts[K]) => {
+    if (!perms.canEditVitals) return;
     onUpdateFacts({ ...patient, [key]: value });
   };
 
@@ -194,6 +216,7 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
   };
 
   const handleSaveSoap = (finalize: boolean) => {
+    if (!perms.canSignSoap) return;
     onSaveSoapNote(soapDraft, finalize);
     setSoapSavedToast(finalize ? `Signed & finalized at ${formatTimeWib()}` : `Draft saved at ${formatTimeWib()}`);
     window.setTimeout(() => setSoapSavedToast(null), 2600);
@@ -201,7 +224,7 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
 
   const handleAddMedSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newDrug.trim()) return;
+    if (!perms.canOrderMeds || !newDrug.trim()) return;
     onAddCustomMed({
       drug: newDrug.trim(),
       dosage: newDosage.trim() || '1 tablet',
@@ -222,98 +245,133 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
   }, [fhirEntries]);
 
   const cellHighlight = (tone?: VitalFlag['tone']) => {
-    if (tone === 'critical') return 'bg-red-50/90 text-red-900 font-semibold';
+    if (tone === 'critical') return 'bg-rose-50/90 text-rose-900 font-semibold';
     if (tone === 'warn') return 'bg-amber-50/80 text-amber-900 font-medium';
     return 'text-slate-800';
   };
 
   const groupOrder: ActionGroupKey[] = ['referral', 'medications', 'lifestyle', 'monitoring'];
 
-  // Care team workflow checklist items
-  const careTasks = [
+  const careTasks: {
+    id: string;
+    label: string;
+    owner: string;
+    roleReq: ClinicianRole;
+    done: boolean;
+    allowed: boolean;
+    meta: string;
+    actionLabel: string;
+    onClick: () => void;
+  }[] = [
     {
       id: 'nurse',
       label: 'Nurse Triage & Vitals',
       owner: 'Ns. Ratna Dewi, S.Kep',
+      roleReq: 'nurse',
       done: visit.visitStatus !== 'Waiting',
+      allowed: perms.canTriage,
       meta: visit.triagedAt ?? 'Pending',
-      actionLabel: visit.visitStatus !== 'Waiting' ? 'Completed' : 'Mark Ready for GP',
+      actionLabel: visit.visitStatus !== 'Waiting' ? 'Completed' : 'Mark Ready',
       onClick: onMarkReadyForGp,
     },
     {
       id: 'doctor',
-      label: 'GP Consultation & SOAP Sign-Off',
+      label: 'GP Consultation & SOAP',
       owner: 'dr. Ahmad Fauzi',
+      roleReq: 'doctor',
       done: visit.visitStatus === 'Completed',
+      allowed: perms.canSignSoap,
       meta: visit.signedAt ?? 'Pending',
-      actionLabel: visit.visitStatus === 'Completed' ? 'Signed' : 'Open SOAP Note',
-      onClick: () => (visit.visitStatus === 'Completed' ? onChangeTab('soap') : onChangeTab('soap')),
+      actionLabel: visit.visitStatus === 'Completed' ? 'Signed' : 'Open SOAP',
+      onClick: () => onChangeTab('soap'),
     },
     {
       id: 'pharmacy',
-      label: 'Pharmacy Verification & Dispense',
+      label: 'Pharmacy Dispense',
       owner: 'apt. Dini Kusuma, S.Farm',
+      roleReq: 'pharmacist',
       done: visit.pharmacyStatus === 'Dispensed',
+      allowed: perms.canDispense,
       meta: visit.dispensedAt ?? (recMeds.length > 0 ? 'Pending Rx' : 'No Rx needed'),
-      actionLabel: visit.pharmacyStatus === 'Dispensed' ? 'Dispensed' : 'Verify & Dispense',
+      actionLabel: visit.pharmacyStatus === 'Dispensed' ? 'Dispensed' : 'Dispense',
       onClick: onDispenseMeds,
     },
     {
       id: 'specialist',
-      label: 'Cardiologist Referral (Sp.JP)',
+      label: 'Cardiology Referral (Sp.JP)',
       owner: 'dr. Hendra Gunawan, Sp.JP',
+      roleReq: visit.referralStatus === 'None' ? 'doctor' : 'cardiologist',
       done: visit.referralStatus === 'Accepted',
-      meta: visit.referralAcceptedAt ?? (visit.referralStatus === 'Referred' ? 'Referred' : urgentProven ? 'Recommended' : 'Not required'),
-      actionLabel: visit.referralStatus === 'Accepted' ? 'Accepted' : visit.referralStatus === 'Referred' ? 'Accept Referral' : 'Route Referral',
+      allowed: visit.referralStatus === 'None' ? perms.canRouteReferral : perms.canAcceptReferral,
+      meta:
+        visit.referralAcceptedAt ??
+        (visit.referralStatus === 'Referred' ? 'Referred' : urgentProven ? 'Recommended' : 'Not required'),
+      actionLabel:
+        visit.referralStatus === 'Accepted'
+          ? 'Accepted'
+          : visit.referralStatus === 'Referred'
+          ? 'Accept'
+          : 'Route',
       onClick: () => (visit.referralStatus === 'None' ? onRouteReferral() : onAcceptReferral()),
     },
     {
       id: 'fhir',
-      label: 'SATUSEHAT HL7 FHIR R4 Sync',
+      label: 'SATUSEHAT FHIR R4 Sync',
       owner: 'Rizky Pratama, A.Md.RMIK',
+      roleReq: 'admin',
       done: visit.fhirSynced,
+      allowed: perms.canSyncFhir,
       meta: visit.fhirSyncedAt ?? 'Not synced',
       actionLabel: visit.fhirSynced ? 'Synced' : 'Sync Now',
       onClick: onSyncSatusehat,
     },
   ];
 
+  const completedTasksCount = careTasks.filter((t) => t.done).length;
+
   return (
     <div className="space-y-5">
-      {/* PERSISTENT OPENMRS O3 PATIENT BANNER + PINNED VITALS STRIP */}
-      <section className="rounded-lg border border-slate-200 bg-white">
-        {/* Identity Row */}
-        <div className="flex flex-col gap-3 px-5 py-3.5 xl:flex-row xl:items-center xl:justify-between">
-          <div className="flex items-start gap-3.5 min-w-0">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-[#005d5d] text-sm font-bold text-white">
+      {/* ELEVATED HERO PATIENT BANNER */}
+      <section className="bento-card p-5">
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex items-start gap-4 min-w-0">
+            <div
+              className={`flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl text-base font-bold text-white shadow-md ${
+                fc.overall_risk_tier === 'High'
+                  ? 'bg-gradient-to-br from-rose-500 to-red-600 shadow-rose-900/20'
+                  : fc.overall_risk_tier === 'Moderate'
+                  ? 'bg-gradient-to-br from-amber-500 to-orange-500 shadow-amber-900/20'
+                  : 'bg-gradient-to-br from-teal-500 to-emerald-600 shadow-teal-900/20'
+              }`}
+            >
               {getPatientInitials(visit.displayName)}
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-lg font-bold tracking-tight text-slate-900">{visit.displayName}</h1>
-                <span className="text-xs font-medium text-slate-600">
+                <h1 className="text-xl font-bold tracking-tight text-slate-900">{visit.displayName}</h1>
+                <span className="text-xs font-medium text-slate-500">
                   {patient.sex === 'M' ? 'Male' : 'Female'} &bull; {patient.age} yrs
                 </span>
-                <span className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${RISK_PILL[fc.overall_risk_tier]}`}>
+                <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${RISK_PILL[fc.overall_risk_tier]}`}>
                   {fc.overall_risk_tier} CVD Risk
                 </span>
                 <span
-                  className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${
+                  className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${
                     hasAllergy
-                      ? 'border-red-300 bg-red-600 text-white'
+                      ? 'border-rose-300 bg-rose-600 text-white shadow-2xs'
                       : 'border-slate-200 bg-slate-50 text-slate-600'
                   }`}
                 >
                   {hasAllergy ? `Allergy: ${visit.allergies[0]}` : 'NKDA'}
                 </span>
-                <span className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[10px] font-semibold text-slate-700">
                   {visit.visitStatus}
                 </span>
               </div>
-              <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-slate-500">
+              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-500">
                 <span>DOB: <span className="font-clinical-mono text-slate-700">{visit.dob}</span></span>
                 <span>&bull;</span>
-                <span>RM: <span className="font-clinical-mono font-medium text-slate-800">{patient.patient_id}</span></span>
+                <span>RM: <span className="font-clinical-mono font-semibold text-slate-800">{patient.patient_id}</span></span>
                 <span>&bull;</span>
                 <span>BPJS: <span className="font-clinical-mono text-slate-700">{visit.bpjsNo}</span></span>
                 <span className="hidden sm:inline">&bull;</span>
@@ -323,303 +381,305 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0 no-print">
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#005d5d] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#004b4d] cursor-pointer"
-            >
-              <Plus className="h-3.5 w-3.5" /> Record Vitals
-            </button>
+            {perms.canEditVitals ? (
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-md shadow-teal-900/15 hover:from-teal-700 hover:to-emerald-700 transition-all cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" /> Record Vitals
+              </button>
+            ) : (
+              <RoleLockNotice requiredRole="nurse" onSwitchRole={onSwitchRole} compact />
+            )}
             <button
               type="button"
               onClick={() => onChangeTab('soap')}
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-2xs hover:bg-slate-50 cursor-pointer"
             >
-              <FileText className="h-3.5 w-3.5 text-[#005d5d]" /> Clinical Note
+              <FileText className="h-3.5 w-3.5 text-teal-600" /> Clinical Note
             </button>
             <button
               type="button"
               onClick={() => onChangeTab('referral')}
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-2xs hover:bg-slate-50 cursor-pointer"
             >
-              <Printer className="h-3.5 w-3.5 text-slate-600" /> Export / Print
+              <Printer className="h-3.5 w-3.5 text-slate-500" /> Export / Print
             </button>
-          </div>
-        </div>
-
-        {/* Pinned Horizontal Vitals & Biometrics Strip (OpenMRS O3 Style) */}
-        <div className="relative border-t border-slate-200 bg-slate-50/60 px-5 py-2.5">
-          <div className="mb-1.5 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-              <Activity className="h-3 w-3 text-[#005d5d]" />
-              Vitals &amp; Screening Panel
-              <button
-                type="button"
-                onClick={() => setRefInfoOpen((prev) => !prev)}
-                className="ml-1 inline-flex items-center gap-1 rounded px-1 py-0.5 text-[10px] font-medium normal-case tracking-normal text-teal-700 hover:bg-teal-50 cursor-pointer"
-              >
-                <Info className="h-3 w-3" /> Normal ranges
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={() => onChangeTab('vitals')}
-              className="text-[11px] font-semibold text-[#005d5d] hover:underline cursor-pointer no-print"
-            >
-              Full history &amp; edit →
-            </button>
-          </div>
-
-          {refInfoOpen && (
-            <div className="mb-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md border border-slate-700 bg-slate-900 px-3.5 py-2 text-[11px] text-slate-100">
-              <span><strong>BP:</strong> &lt;120/80 mmHg</span>
-              <span><strong>Total Chol:</strong> &lt;200 mg/dL</span>
-              <span><strong>HDL:</strong> ≥40 (M) / ≥50 (F) mg/dL</span>
-              <span><strong>BMI:</strong> 18.5–24.9 kg/m²</span>
-              <span><strong>Fasting Sugar:</strong> &lt;100 mg/dL</span>
-              <span><strong>10-Yr Risk:</strong> &lt;10% Low</span>
-            </div>
-          )}
-
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-            <div className={`rounded border px-2.5 py-1.5 ${bpFlag.tone === 'critical' ? 'border-red-300 bg-red-50' : bpFlag.tone === 'warn' ? 'border-amber-200 bg-amber-50' : 'border-slate-200 bg-white'}`}>
-              <div className="text-[10px] text-slate-500">BP</div>
-              <div className="font-clinical-mono text-sm font-semibold text-slate-900">
-                {patient.sbp}/{patient.dbp} <span className="text-[10px] font-normal text-slate-500">mmHg</span>
-              </div>
-              <div className={`text-[10px] font-semibold ${bpFlag.tone === 'critical' ? 'text-red-700' : bpFlag.tone === 'warn' ? 'text-amber-700' : 'text-emerald-700'}`}>
-                {bpFlag.label}
-              </div>
-            </div>
-
-            <div className={`rounded border px-2.5 py-1.5 ${cholFlag?.tone === 'critical' ? 'border-red-300 bg-red-50' : cholFlag?.tone === 'warn' ? 'border-amber-200 bg-amber-50' : 'border-slate-200 bg-white'}`}>
-              <div className="text-[10px] text-slate-500">Total Chol</div>
-              <div className="font-clinical-mono text-sm font-semibold text-slate-900">
-                {patient.total_chol ?? '—'} <span className="text-[10px] font-normal text-slate-500">{useLipids ? 'mg/dL' : 'BMI Mode'}</span>
-              </div>
-              <div className={`text-[10px] font-semibold ${cholFlag?.tone === 'critical' ? 'text-red-700' : cholFlag?.tone === 'warn' ? 'text-amber-700' : 'text-slate-500'}`}>
-                {cholFlag ? cholFlag.label : 'No Lab'}
-              </div>
-            </div>
-
-            <div className={`rounded border px-2.5 py-1.5 ${hdlFlag?.tone === 'warn' ? 'border-amber-200 bg-amber-50' : 'border-slate-200 bg-white'}`}>
-              <div className="text-[10px] text-slate-500">HDL Chol</div>
-              <div className="font-clinical-mono text-sm font-semibold text-slate-900">
-                {patient.hdl_chol ?? '—'} <span className="text-[10px] font-normal text-slate-500">{useLipids ? 'mg/dL' : ''}</span>
-              </div>
-              <div className={`text-[10px] font-semibold ${hdlFlag?.tone === 'warn' ? 'text-amber-700' : 'text-slate-500'}`}>
-                {hdlFlag ? hdlFlag.label : 'No Lab'}
-              </div>
-            </div>
-
-            <div className={`rounded border px-2.5 py-1.5 ${bmiFlag.tone === 'warn' ? 'border-amber-200 bg-amber-50' : 'border-slate-200 bg-white'}`}>
-              <div className="text-[10px] text-slate-500">BMI</div>
-              <div className="font-clinical-mono text-sm font-semibold text-slate-900">
-                {patient.bmi.toFixed(1)} <span className="text-[10px] font-normal text-slate-500">kg/m²</span>
-              </div>
-              <div className={`text-[10px] font-semibold ${bmiFlag.tone === 'warn' ? 'text-amber-700' : 'text-emerald-700'}`}>
-                {bmiFlag.label}
-              </div>
-            </div>
-
-            <div className={`rounded border px-2.5 py-1.5 ${fbgFlag?.tone === 'critical' ? 'border-red-300 bg-red-50' : fbgFlag?.tone === 'warn' ? 'border-amber-200 bg-amber-50' : 'border-slate-200 bg-white'}`}>
-              <div className="text-[10px] text-slate-500">Fasting Sugar</div>
-              <div className="font-clinical-mono text-sm font-semibold text-slate-900">
-                {patient.fasting_glucose ?? '—'} <span className="text-[10px] font-normal text-slate-500">mg/dL</span>
-              </div>
-              <div className={`text-[10px] font-semibold ${fbgFlag?.tone === 'critical' ? 'text-red-700' : fbgFlag?.tone === 'warn' ? 'text-amber-700' : 'text-emerald-700'}`}>
-                {fbgFlag?.label ?? 'Optional'}
-              </div>
-            </div>
-
-            <div className={`rounded border px-2.5 py-1.5 ${fc.overall_risk_tier === 'High' ? 'border-red-300 bg-red-50' : fc.overall_risk_tier === 'Moderate' ? 'border-amber-200 bg-amber-50' : 'border-emerald-200 bg-emerald-50'}`}>
-              <div className="text-[10px] text-slate-500">10-Yr CVD Risk</div>
-              <div className="font-clinical-mono text-sm font-bold text-slate-900">
-                {fc.framingham_primary_pct.toFixed(1)}%
-              </div>
-              <div className="font-clinical-mono text-[10px] font-semibold text-slate-700">
-                CF {fc.composite_cvd_cf.toFixed(2)} &bull; {fc.overall_risk_tier}
-              </div>
-            </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 1: PATIENT SUMMARY (DEFAULT OPENMRS O3 / MEDPLUM VIEW) */}
+      {/* SECTION 1: ELEVATED CLINICAL BENTO SUMMARY */}
       {activeTab === 'summary' && (
         <div className="space-y-5">
-          {/* CDSS Decision Support Summary Card */}
-          <section
-            className={`rounded-lg border p-5 ${
-              urgentProven
-                ? 'border-red-200 bg-white'
-                : fc.overall_risk_tier === 'Moderate'
-                ? 'border-amber-200 bg-white'
-                : 'border-emerald-200 bg-white'
-            }`}
-          >
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-              <div className="space-y-2 max-w-3xl">
-                <div className="flex flex-wrap items-center gap-2">
-                  {urgentProven ? (
-                    <span className="inline-flex items-center gap-1 rounded bg-red-600 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
-                      <AlertTriangle className="h-3 w-3" /> Urgent Sp.JP Alert
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 rounded bg-[#005d5d] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
-                      CDSS Assessment
-                    </span>
-                  )}
-                  <span className="text-xs text-slate-500">
-                    {useLipids ? 'Framingham 2008 Lipids Model' : 'Framingham 2008 BMI Backup Model'} &bull;{' '}
-                    <span className="font-clinical-mono text-slate-700">
-                      Lipids {fc.framingham_lipids.risk_pct.toFixed(1)}% / BMI {fc.framingham_bmi.risk_pct.toFixed(1)}%
-                    </span>
+          {/* ROW 1: Hero Risk Gauge + Risk Factor Contribution & Priority Actions */}
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            {/* Dark Hero Risk Card with SVG Circular Gauge */}
+            <section className="hero-risk-card relative overflow-hidden p-6 text-white lg:col-span-5">
+              <div
+                className={`pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full blur-3xl ${
+                  fc.overall_risk_tier === 'High'
+                    ? 'bg-rose-500/25'
+                    : fc.overall_risk_tier === 'Moderate'
+                    ? 'bg-amber-500/20'
+                    : 'bg-teal-500/25'
+                }`}
+                aria-hidden="true"
+              />
+              <div className="relative z-10 flex items-center justify-between mb-3">
+                <div>
+                  <div className="text-[10px] font-semibold uppercase tracking-widest text-teal-300">
+                    CDSS Risk Engine
+                  </div>
+                  <div className="text-sm font-bold text-white">Framingham 2008 Assessment</div>
+                </div>
+                {urgentProven && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/25 border border-rose-400/40 px-2.5 py-1 text-[10px] font-bold text-rose-200">
+                    <AlertTriangle className="h-3 w-3" /> Sp.JP Alert
                   </span>
+                )}
+              </div>
+
+              <div className="relative z-10">
+                <CircularRiskGauge
+                  percent={fc.framingham_primary_pct}
+                  tier={fc.overall_risk_tier}
+                  lipidsPct={fc.framingham_lipids.risk_pct}
+                  bmiPct={fc.framingham_bmi.risk_pct}
+                  cf={fc.composite_cvd_cf}
+                  firedCount={fc.fired_rules_count}
+                  useLipids={useLipids}
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onChangeTab('rules')}
+                className="relative z-10 mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/20 transition-colors cursor-pointer"
+              >
+                Inspect {fc.fired_rules_count}/28 Rules &amp; Proof
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </section>
+
+            {/* Right Bento: Risk Factor Contribution + Top Recommended Actions */}
+            <section className="bento-card flex flex-col justify-between p-6 lg:col-span-7">
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  <div>
+                    <h2 className="text-sm font-bold text-slate-900">What Drives This Patient&apos;s Risk</h2>
+                    <p className="text-xs text-slate-500">Live contribution breakdown from recorded vitals &amp; labs</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onChangeTab('vitals')}
+                    className="text-xs font-semibold text-teal-700 hover:underline cursor-pointer"
+                  >
+                    Edit vitals →
+                  </button>
                 </div>
 
-                <h2 className="text-base font-bold text-slate-900">
-                  {urgentProven
-                    ? 'Urgent cardiology (Sp.JP) review & active risk-reduction therapy recommended'
-                    : fc.overall_risk_tier === 'High'
-                    ? 'High 10-year cardiovascular risk — initiate intensive medical management'
-                    : fc.overall_risk_tier === 'Moderate'
-                    ? 'Moderate 10-year cardiovascular risk — lifestyle counseling & preventive review'
-                    : 'Low 10-year cardiovascular risk — routine annual screening recommended'}
-                </h2>
+                <RiskFactorBars patient={patient} />
+              </div>
 
-                <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-3">
+              <div className="mt-6 border-t border-slate-100 pt-5">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Top Recommended Actions
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => onChangeTab('soap')}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:underline cursor-pointer"
+                  >
+                    Open SOAP Note <ArrowRight className="h-3 w-3" />
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                   {groupedActions.slice(0, 3).map((act) => (
-                    <div key={act.id} className="rounded-md border border-slate-200 bg-slate-50/70 p-2.5 text-xs">
-                      <div className="font-semibold text-slate-900">{act.title}</div>
-                      <div className="font-clinical-mono mt-0.5 text-[10px] text-slate-500">
+                    <div
+                      key={act.id}
+                      className={`rounded-xl border p-3 text-xs shadow-2xs ${
+                        act.priority === 'urgent'
+                          ? 'border-rose-200 bg-gradient-to-br from-rose-50 to-white'
+                          : 'border-slate-200/80 bg-gradient-to-br from-slate-50 to-white'
+                      }`}
+                    >
+                      <div className="font-bold text-slate-900 leading-snug">{act.title}</div>
+                      <div className="font-clinical-mono mt-1 text-[10px] text-slate-500">
                         {ACTION_GROUP_LABELS[act.group].short} &bull; {act.sourceRules.join(', ')}
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
+            </section>
+          </div>
 
-              <div className="flex flex-wrap gap-2 shrink-0 lg:flex-col">
-                <button
-                  type="button"
-                  onClick={() => onChangeTab('soap')}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#005d5d] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#004b4d] cursor-pointer"
-                >
-                  Start SOAP Note <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onChangeTab('rules')}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer"
-                >
-                  Inspect {fc.fired_rules_count}/28 Rules
-                </button>
+          {/* ROW 2: 4 Elevated Vitals Trend Bento Tiles */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="bento-card bento-card-hover p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  Blood Pressure
+                </span>
+                <FlagBadge flag={bpFlag} />
+              </div>
+              <div className="mt-1 flex items-baseline gap-1.5">
+                <span className="font-clinical-mono text-2xl font-bold text-slate-900">
+                  {patient.sbp}/{patient.dbp}
+                </span>
+                <span className="text-[11px] text-slate-400">mmHg</span>
+              </div>
+              <div className="mt-2">
+                <TrendSparkline
+                  values={bpSeries}
+                  color={bpFlag.tone === 'critical' ? '#e11d48' : bpFlag.tone === 'warn' ? '#d97706' : '#0d9488'}
+                  gradientId="bpSparkGrad"
+                />
+              </div>
+              <div className="mt-1 text-[10px] text-slate-400">
+                {visit.priorVitals.length > 0 ? `Trend over ${bpSeries.length} visits` : 'Current baseline'}
               </div>
             </div>
-          </section>
 
-          {/* 2-Column Modular EHR Widgets Grid */}
+            <div className="bento-card bento-card-hover p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  Total Cholesterol
+                </span>
+                <FlagBadge flag={cholFlag} />
+              </div>
+              <div className="mt-1 flex items-baseline gap-1.5">
+                <span className="font-clinical-mono text-2xl font-bold text-slate-900">
+                  {patient.total_chol ?? 'BMI'}
+                </span>
+                <span className="text-[11px] text-slate-400">
+                  {useLipids ? `HDL ${patient.hdl_chol} mg/dL` : 'No lab mode'}
+                </span>
+              </div>
+              <div className="mt-2">
+                <TrendSparkline
+                  values={cholSeries}
+                  color={cholFlag?.tone === 'critical' || cholFlag?.tone === 'warn' ? '#d97706' : '#0d9488'}
+                  gradientId="cholSparkGrad"
+                />
+              </div>
+              <div className="mt-1 text-[10px] text-slate-400">
+                {useLipids ? `HDL: ${hdlFlag?.label ?? '—'}` : 'Using BMI backup model'}
+              </div>
+            </div>
+
+            <div className="bento-card bento-card-hover flex flex-col justify-between p-4">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    Glucose &amp; BMI
+                  </span>
+                  <FlagBadge flag={fbgFlag} />
+                </div>
+                <div className="mt-2 space-y-2">
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-xs text-slate-500">Fasting Sugar</span>
+                    <span className="font-clinical-mono text-lg font-bold text-slate-900">
+                      {patient.fasting_glucose ?? '—'} <span className="text-[10px] font-normal text-slate-400">mg/dL</span>
+                    </span>
+                  </div>
+                  <div className="flex items-baseline justify-between border-t border-slate-100 pt-2">
+                    <span className="text-xs text-slate-500">BMI</span>
+                    <span className="font-clinical-mono text-lg font-bold text-slate-900">
+                      {patient.bmi.toFixed(1)} <span className="text-[10px] font-normal text-slate-400">kg/m²</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-2 flex items-center justify-between text-[10px] text-slate-400">
+                <span>{patient.smoker ? 'Active smoker' : 'Non-smoker'}</span>
+                <span>{patient.on_bp_meds ? 'On BP meds' : 'No BP meds'}</span>
+              </div>
+            </div>
+
+            <div className="bento-card bento-card-hover flex flex-col justify-between p-4">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    Care Team Progress
+                  </span>
+                  <span className="font-clinical-mono text-[11px] font-bold text-teal-700">
+                    {completedTasksCount}/5
+                  </span>
+                </div>
+                <div className="mt-3 flex items-center gap-1.5">
+                  {careTasks.map((t) => (
+                    <div
+                      key={t.id}
+                      title={t.label}
+                      className={`h-2.5 flex-1 rounded-full ${
+                        t.done ? 'bg-gradient-to-r from-teal-500 to-emerald-500' : 'bg-slate-200'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <div className="mt-3 space-y-1 text-[11px] text-slate-600">
+                  <div>
+                    Stage: <strong className="text-slate-900">{visit.visitStatus}</strong>
+                  </div>
+                  <div>
+                    Pharmacy: <strong className="text-slate-900">{visit.pharmacyStatus}</strong>
+                  </div>
+                  <div>
+                    Sp.JP: <strong className="text-slate-900">{visit.referralStatus}</strong>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-2 text-[10px] text-slate-400">
+                FHIR: {visit.fhirSynced ? `Synced (${visit.fhirSyncedAt ?? 'done'})` : 'Pending RMIK sync'}
+              </div>
+            </div>
+          </div>
+
+          {/* ROW 3: Conditions + Medications (Left) & Care Team RBAC + Timeline (Right) */}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            {/* Left Column (7 cols) */}
             <div className="space-y-5 lg:col-span-7">
-              {/* Recent Vitals & Labs Flowsheet */}
-              <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-                <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                    Recent Vitals &amp; Labs
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={() => setDrawerOpen(true)}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#005d5d] hover:underline cursor-pointer"
-                  >
-                    <Plus className="h-3.5 w-3.5" /> Record
-                  </button>
-                </div>
-                <div className="overflow-x-auto">
-                  <table className="min-w-full divide-y divide-slate-100 text-xs">
-                    <thead>
-                      <tr className="bg-slate-50 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                        <th className="py-2 pl-4 pr-3 text-left">Date</th>
-                        <th className="px-3 py-2 text-left">BP (mmHg)</th>
-                        <th className="px-3 py-2 text-left">TC / HDL</th>
-                        <th className="px-3 py-2 text-left">BMI</th>
-                        <th className="py-2 pl-3 pr-4 text-left">FBG</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 font-clinical-mono">
-                      <tr>
-                        <td className="py-2.5 pl-4 pr-3 font-sans font-semibold text-slate-900">Today</td>
-                        <td className={`px-3 py-2.5 ${cellHighlight(bpFlag.tone)}`}>
-                          {patient.sbp}/{patient.dbp}
-                        </td>
-                        <td className={`px-3 py-2.5 ${cellHighlight(cholFlag?.tone)}`}>
-                          {patient.total_chol ?? '—'} / {patient.hdl_chol ?? '—'}
-                        </td>
-                        <td className={`px-3 py-2.5 ${cellHighlight(bmiFlag.tone)}`}>
-                          {patient.bmi.toFixed(1)}
-                        </td>
-                        <td className={`py-2.5 pl-3 pr-4 ${cellHighlight(fbgFlag?.tone)}`}>
-                          {patient.fasting_glucose ?? '—'}
-                        </td>
-                      </tr>
-                      {visit.priorVitals.map((pv) => (
-                        <tr key={pv.date} className="text-slate-600">
-                          <td className="py-2.5 pl-4 pr-3 font-sans">{pv.date}</td>
-                          <td className="px-3 py-2.5">
-                            {pv.sbp}/{pv.dbp}
-                          </td>
-                          <td className="px-3 py-2.5">
-                            {pv.total_chol ?? '—'} / {pv.hdl_chol ?? '—'}
-                          </td>
-                          <td className="px-3 py-2.5">{pv.bmi.toFixed(1)}</td>
-                          <td className="py-2.5 pl-3 pr-4">{pv.fasting_glucose ?? '—'}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-
-              {/* Active Conditions & ICD-10 Diagnoses */}
-              <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-                <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+              {/* Active Conditions & ICD-10 */}
+              <section className="bento-card overflow-hidden">
+                <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
                     Active Conditions &amp; ICD-10 ({fc.icd10_codes.length})
                   </h3>
                   <button
                     type="button"
                     onClick={() => onChangeTab('referral')}
-                    className="text-xs font-semibold text-[#005d5d] hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-teal-700 hover:underline cursor-pointer"
                   >
                     FHIR Sync →
                   </button>
                 </div>
                 <table className="min-w-full divide-y divide-slate-100 text-xs">
                   <thead>
-                    <tr className="bg-slate-50 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                      <th className="py-2 pl-4 pr-3 text-left">ICD-10</th>
-                      <th className="px-3 py-2 text-left">Diagnosis / Condition</th>
-                      <th className="py-2 pl-3 pr-4 text-right">Status</th>
+                    <tr className="bg-slate-50/70 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                      <th className="py-2.5 pl-5 pr-3 text-left">ICD-10</th>
+                      <th className="px-3 py-2.5 text-left">Diagnosis / Condition</th>
+                      <th className="py-2.5 pl-3 pr-5 text-right">Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {fc.icd10_codes.length === 0 ? (
                       <tr>
-                        <td colSpan={3} className="px-4 py-4 text-slate-500">
+                        <td colSpan={3} className="px-5 py-5 text-slate-500">
                           No active cardiovascular diagnoses mapped.
                         </td>
                       </tr>
                     ) : (
                       fc.icd10_codes.map((c) => (
-                        <tr key={c.code}>
-                          <td className="font-clinical-mono py-2.5 pl-4 pr-3 font-semibold text-[#005d5d] whitespace-nowrap">
+                        <tr key={c.code} className="hover:bg-slate-50/60">
+                          <td className="font-clinical-mono py-2.5 pl-5 pr-3 font-bold text-indigo-700 whitespace-nowrap">
                             {c.code}
                           </td>
                           <td className="px-3 py-2.5 text-slate-800">{c.description}</td>
-                          <td className="py-2.5 pl-3 pr-4 text-right">
-                            <span className="rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">
+                          <td className="py-2.5 pl-3 pr-5 text-right">
+                            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
                               Active
                             </span>
                           </td>
@@ -631,36 +691,41 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
               </section>
 
               {/* Active & Recommended Medications */}
-              <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-                <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+              <section className="bento-card overflow-hidden">
+                <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                    Active &amp; Recommended Medications ({recMeds.length + visit.customMedOrders.length})
+                    Medications ({recMeds.length + visit.customMedOrders.length})
                   </h3>
                   <button
                     type="button"
                     onClick={() => onChangeTab('meds')}
-                    className="text-xs font-semibold text-[#005d5d] hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-teal-700 hover:underline cursor-pointer"
                   >
                     Manage orders →
                   </button>
                 </div>
                 <div className="divide-y divide-slate-100">
                   {recMeds.length === 0 && visit.customMedOrders.length === 0 ? (
-                    <div className="px-4 py-5 text-xs text-slate-500">
+                    <div className="px-5 py-5 text-xs text-slate-500">
                       No cardiovascular medications triggered for this patient.
                     </div>
                   ) : (
                     <>
                       {recMeds.map((m) => (
-                        <div key={m.id} className="flex items-start justify-between gap-3 px-4 py-3 text-xs">
-                          <div>
-                            <div className="font-semibold text-slate-900">{m.drug}</div>
-                            <div className="mt-0.5 text-[11px] text-slate-600">
-                              {m.dosage} &bull; {m.frequency} &bull; {m.indication}
+                        <div key={m.id} className="flex items-start justify-between gap-3 px-5 py-3.5 text-xs">
+                          <div className="flex items-start gap-2.5">
+                            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600 border border-amber-100">
+                              <Pill className="h-3.5 w-3.5" />
+                            </span>
+                            <div>
+                              <div className="font-bold text-slate-900">{m.drug}</div>
+                              <div className="mt-0.5 text-[11px] text-slate-600">
+                                {m.dosage} &bull; {m.frequency} &bull; {m.indication}
+                              </div>
                             </div>
                           </div>
                           <span
-                            className={`shrink-0 rounded border px-2 py-0.5 text-[10px] font-semibold ${
+                            className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${
                               visit.pharmacyStatus === 'Dispensed'
                                 ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
                                 : visit.pharmacyStatus === 'Pending Dispense'
@@ -677,14 +742,14 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
                         </div>
                       ))}
                       {visit.customMedOrders.map((cm) => (
-                        <div key={cm.id} className="flex items-start justify-between gap-3 px-4 py-3 text-xs">
+                        <div key={cm.id} className="flex items-start justify-between gap-3 px-5 py-3.5 text-xs">
                           <div>
-                            <div className="font-semibold text-slate-900">{cm.drug}</div>
+                            <div className="font-bold text-slate-900">{cm.drug}</div>
                             <div className="mt-0.5 text-[11px] text-slate-600">
                               {cm.dosage} &bull; {cm.frequency} &bull; {cm.indication}
                             </div>
                           </div>
-                          <span className="shrink-0 rounded border border-teal-200 bg-teal-50 px-2 py-0.5 text-[10px] font-semibold text-teal-800">
+                          <span className="shrink-0 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[10px] font-semibold text-teal-800">
                             {cm.status}
                           </span>
                         </div>
@@ -695,78 +760,81 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
               </section>
             </div>
 
-            {/* Right Column (5 cols): Care Team Workflow + Encounter Timeline */}
             <div className="space-y-5 lg:col-span-5">
-              {/* Care Team Tasks & Workflow (Medplum Style) */}
-              <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-                <div className="border-b border-slate-200 px-4 py-3">
+              {/* Care Team Tasks & RBAC Workflow */}
+              <section className="bento-card overflow-hidden">
+                <div className="border-b border-slate-100 px-5 py-3.5">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                    Care Team Tasks &amp; Workflow
+                    Care Team Tasks (RBAC-Enforced)
                   </h3>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
-                    Shared status across all 5 Puskesmas &amp; hospital roles
+                  <p className="mt-0.5 text-[11px] text-slate-500">
+                    Signed in as <strong>{activeClinician.title}</strong>
                   </p>
                 </div>
                 <div className="divide-y divide-slate-100">
                   {careTasks.map((task) => (
-                    <div key={task.id} className="flex items-center justify-between gap-3 px-4 py-3 text-xs">
+                    <div key={task.id} className="flex items-center justify-between gap-3 px-5 py-3 text-xs">
                       <div className="flex items-start gap-2.5 min-w-0">
                         <span
-                          className={`mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border ${
+                          className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
                             task.done
-                              ? 'border-emerald-600 bg-emerald-600 text-white'
+                              ? 'border-emerald-500 bg-emerald-500 text-white shadow-xs'
                               : 'border-slate-300 bg-white text-transparent'
                           }`}
                         >
                           <Check className="h-3 w-3" />
                         </span>
                         <div className="min-w-0">
-                          <div className="truncate font-semibold text-slate-900">{task.label}</div>
+                          <div className="truncate font-bold text-slate-900">{task.label}</div>
                           <div className="truncate text-[10px] text-slate-500">
                             {task.owner} &bull; <span className="font-clinical-mono">{task.meta}</span>
                           </div>
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={task.onClick}
-                        className={`shrink-0 rounded border px-2.5 py-1 text-[10px] font-semibold cursor-pointer ${
-                          task.done
-                            ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-                            : 'border-slate-300 bg-white text-slate-700 hover:border-[#005d5d] hover:text-[#005d5d]'
-                        }`}
-                      >
-                        {task.actionLabel}
-                      </button>
+                      {task.done || task.allowed ? (
+                        <button
+                          type="button"
+                          onClick={task.onClick}
+                          className={`shrink-0 rounded-lg border px-2.5 py-1 text-[10px] font-semibold cursor-pointer ${
+                            task.done
+                              ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                              : 'border-teal-600 bg-teal-600 text-white shadow-2xs hover:bg-teal-700'
+                          }`}
+                        >
+                          {task.actionLabel}
+                        </button>
+                      ) : (
+                        <RoleLockNotice requiredRole={task.roleReq} onSwitchRole={onSwitchRole} compact />
+                      )}
                     </div>
                   ))}
                 </div>
               </section>
 
-              {/* Chronological Encounter Timeline (Elation / Medplum Style) */}
-              <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-                <div className="border-b border-slate-200 px-4 py-3">
+              {/* Encounter Timeline */}
+              <section className="bento-card overflow-hidden">
+                <div className="border-b border-slate-100 px-5 py-3.5">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
                     Encounter &amp; Activity Timeline
                   </h3>
                 </div>
-                <div className="p-4">
-                  <div className="relative space-y-4 border-l border-slate-200 pl-4">
+                <div className="p-5">
+                  <div className="relative space-y-4 border-l-2 border-slate-200 pl-4">
                     {visit.timeline.map((ev) => (
                       <div key={ev.id} className="relative text-xs">
                         <span
-                          className={`absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full border-2 border-white ${
+                          className={`absolute -left-[22px] top-1 h-3 w-3 rounded-full border-2 border-white shadow-xs ${
                             ev.type === 'referral'
-                              ? 'bg-red-600'
+                              ? 'bg-rose-500'
                               : ev.type === 'rx'
                               ? 'bg-amber-500'
                               : ev.type === 'fhir'
-                              ? 'bg-emerald-600'
-                              : 'bg-[#005d5d]'
+                              ? 'bg-indigo-500'
+                              : 'bg-teal-500'
                           }`}
                         />
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-900">{ev.title}</span>
+                          <span className="font-bold text-slate-900">{ev.title}</span>
                           <span className="font-clinical-mono shrink-0 text-[10px] text-slate-400">
                             {ev.time}
                           </span>
@@ -785,82 +853,94 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
         </div>
       )}
 
-      {/* SECTION 2: VITALS, LABS & ECG (FULL STRUCTURED ENTRY + FLOWSHEET) */}
+      {/* SECTION 2: VITALS, LABS & ECG */}
       {activeTab === 'vitals' && (
         <div className="space-y-5">
+          {!perms.canEditVitals && (
+            <RoleLockNotice
+              requiredRole="nurse"
+              actionLabel="Editing vitals, lab values, and ECG findings"
+              onSwitchRole={onSwitchRole}
+            />
+          )}
+
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            {/* Triage Vitals & History */}
-            <section className="rounded-lg border border-slate-200 bg-white lg:col-span-6">
-              <div className="border-b border-slate-200 px-5 py-3">
+            <section className="bento-card lg:col-span-6 overflow-hidden">
+              <div className="border-b border-slate-100 px-5 py-3.5">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">
                   Triage Vitals &amp; Patient Profile
                 </h2>
               </div>
               <div className="space-y-4 p-5">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <label className="block text-xs font-medium text-slate-700 sm:col-span-1">
-                    <span className="flex min-h-[20px] items-center">Age (yrs)</span>
+                  <label className="block text-xs font-medium text-slate-700">
+                    <span className="flex min-h-[22px] items-center">Age (yrs)</span>
                     <input
                       type="number"
+                      disabled={!perms.canEditVitals}
                       min={20}
                       max={85}
                       value={patient.age}
                       onChange={(e) => update('age', Number(e.target.value))}
-                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm font-clinical-mono focus:border-[#005d5d] focus:outline-none focus:ring-1 focus:ring-[#005d5d]"
+                      className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-clinical-mono disabled:bg-slate-50 disabled:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/15"
                     />
                   </label>
                   <label className="block text-xs font-medium text-slate-700">
-                    <span className="flex min-h-[20px] items-center">Sex</span>
+                    <span className="flex min-h-[22px] items-center">Sex</span>
                     <select
+                      disabled={!perms.canEditVitals}
                       value={patient.sex}
                       onChange={(e) => update('sex', e.target.value as 'M' | 'F')}
-                      className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-[#005d5d] focus:outline-none focus:ring-1 focus:ring-[#005d5d]"
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm disabled:bg-slate-50 disabled:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/15"
                     >
                       <option value="M">Male</option>
                       <option value="F">Female</option>
                     </select>
                   </label>
                   <label className="block text-xs font-medium text-slate-700">
-                    <span className="flex min-h-[20px] items-center justify-between">
+                    <span className="flex min-h-[22px] items-center justify-between">
                       <span>BMI (kg/m²)</span>
                       <FlagBadge flag={bmiFlag} />
                     </span>
                     <input
                       type="number"
+                      disabled={!perms.canEditVitals}
                       step="0.1"
                       min={14}
                       max={50}
                       value={patient.bmi}
                       onChange={(e) => update('bmi', Number(e.target.value))}
-                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm font-clinical-mono focus:border-[#005d5d] focus:outline-none focus:ring-1 focus:ring-[#005d5d]"
+                      className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-clinical-mono disabled:bg-slate-50 disabled:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/15"
                     />
                   </label>
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <label className="block text-xs font-medium text-slate-700">
-                    <span className="flex min-h-[20px] items-center justify-between">
+                    <span className="flex min-h-[22px] items-center justify-between">
                       <span>Systolic BP (mmHg)</span>
                       <FlagBadge flag={bpFlag} />
                     </span>
                     <input
                       type="number"
+                      disabled={!perms.canEditVitals}
                       min={80}
                       max={240}
                       value={patient.sbp}
                       onChange={(e) => update('sbp', Number(e.target.value))}
-                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm font-clinical-mono focus:border-[#005d5d] focus:outline-none focus:ring-1 focus:ring-[#005d5d]"
+                      className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-clinical-mono disabled:bg-slate-50 disabled:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/15"
                     />
                   </label>
                   <label className="block text-xs font-medium text-slate-700">
-                    <span className="flex min-h-[20px] items-center">Diastolic BP (mmHg)</span>
+                    <span className="flex min-h-[22px] items-center">Diastolic BP (mmHg)</span>
                     <input
                       type="number"
+                      disabled={!perms.canEditVitals}
                       min={50}
                       max={150}
                       value={patient.dbp}
                       onChange={(e) => update('dbp', Number(e.target.value))}
-                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm font-clinical-mono focus:border-[#005d5d] focus:outline-none focus:ring-1 focus:ring-[#005d5d]"
+                      className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-clinical-mono disabled:bg-slate-50 disabled:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/15"
                     />
                   </label>
                 </div>
@@ -869,27 +949,30 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
                   <label className="inline-flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
+                      disabled={!perms.canEditVitals}
                       checked={patient.on_bp_meds}
                       onChange={(e) => update('on_bp_meds', e.target.checked)}
-                      className="h-4 w-4 rounded accent-[#005d5d]"
+                      className="h-4 w-4 rounded accent-teal-600"
                     />
                     Taking BP medicine
                   </label>
                   <label className="inline-flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
+                      disabled={!perms.canEditVitals}
                       checked={patient.diabetes}
                       onChange={(e) => update('diabetes', e.target.checked)}
-                      className="h-4 w-4 rounded accent-[#005d5d]"
+                      className="h-4 w-4 rounded accent-teal-600"
                     />
                     Type 2 diabetes
                   </label>
                   <label className="inline-flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
+                      disabled={!perms.canEditVitals}
                       checked={patient.smoker}
                       onChange={(e) => update('smoker', e.target.checked)}
-                      className="h-4 w-4 rounded accent-[#005d5d]"
+                      className="h-4 w-4 rounded accent-teal-600"
                     />
                     Active smoker
                   </label>
@@ -897,81 +980,75 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
               </div>
             </section>
 
-            {/* Laboratory Panel */}
-            <section className="rounded-lg border border-slate-200 bg-white lg:col-span-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-3">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                  Laboratory Panel
-                </h2>
+            <section className="bento-card lg:col-span-6 overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3.5">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">Laboratory Panel</h2>
                 <label className="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
                   <input
                     type="checkbox"
+                    disabled={!perms.canEditVitals}
                     checked={!useLipids}
                     onChange={(e) => {
+                      if (!perms.canEditVitals) return;
                       if (e.target.checked) onUpdateFacts({ ...patient, total_chol: null, hdl_chol: null });
                       else onUpdateFacts({ ...patient, total_chol: 220, hdl_chol: 45 });
                     }}
-                    className="h-3.5 w-3.5 rounded accent-[#005d5d]"
+                    className="h-3.5 w-3.5 rounded accent-teal-600"
                   />
-                  No lab test (use BMI backup model)
+                  No lab test (use BMI backup)
                 </label>
               </div>
               <div className="space-y-4 p-5">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <label className="block text-xs font-medium text-slate-700">
-                    <span className="flex min-h-[20px] items-center justify-between">
+                    <span className="flex min-h-[22px] items-center justify-between">
                       <span>Total Chol</span>
                       <FlagBadge flag={cholFlag} />
                     </span>
                     <input
                       type="number"
-                      disabled={!useLipids}
+                      disabled={!perms.canEditVitals || !useLipids}
                       value={patient.total_chol ?? ''}
-                      placeholder="Not measured"
-                      onChange={(e) =>
-                        update('total_chol', e.target.value === '' ? null : Number(e.target.value))
-                      }
-                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm font-clinical-mono disabled:bg-slate-50 disabled:text-slate-400 focus:border-[#005d5d] focus:outline-none focus:ring-1 focus:ring-[#005d5d]"
+                      placeholder="No lab"
+                      onChange={(e) => update('total_chol', e.target.value === '' ? null : Number(e.target.value))}
+                      className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-clinical-mono disabled:bg-slate-50 disabled:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/15"
                     />
                   </label>
                   <label className="block text-xs font-medium text-slate-700">
-                    <span className="flex min-h-[20px] items-center justify-between">
+                    <span className="flex min-h-[22px] items-center justify-between">
                       <span>HDL Chol</span>
                       <FlagBadge flag={hdlFlag} />
                     </span>
                     <input
                       type="number"
-                      disabled={!useLipids}
+                      disabled={!perms.canEditVitals || !useLipids}
                       value={patient.hdl_chol ?? ''}
-                      placeholder="Not measured"
-                      onChange={(e) =>
-                        update('hdl_chol', e.target.value === '' ? null : Number(e.target.value))
-                      }
-                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm font-clinical-mono disabled:bg-slate-50 disabled:text-slate-400 focus:border-[#005d5d] focus:outline-none focus:ring-1 focus:ring-[#005d5d]"
+                      placeholder="No lab"
+                      onChange={(e) => update('hdl_chol', e.target.value === '' ? null : Number(e.target.value))}
+                      className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-clinical-mono disabled:bg-slate-50 disabled:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/15"
                     />
                   </label>
                   <label className="block text-xs font-medium text-slate-700">
-                    <span className="flex min-h-[20px] items-center justify-between">
+                    <span className="flex min-h-[22px] items-center justify-between">
                       <span>Fasting Sugar</span>
                       <FlagBadge flag={fbgFlag} />
                     </span>
                     <input
                       type="number"
+                      disabled={!perms.canEditVitals}
                       value={patient.fasting_glucose ?? ''}
                       placeholder="Optional"
-                      onChange={(e) =>
-                        update('fasting_glucose', e.target.value === '' ? null : Number(e.target.value))
-                      }
-                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm font-clinical-mono focus:border-[#005d5d] focus:outline-none focus:ring-1 focus:ring-[#005d5d]"
+                      onChange={(e) => update('fasting_glucose', e.target.value === '' ? null : Number(e.target.value))}
+                      className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-clinical-mono disabled:bg-slate-50 disabled:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/15"
                     />
                   </label>
                 </div>
 
-                <div className="rounded-md border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
+                <div className="rounded-xl border border-slate-200/80 bg-slate-50 p-3.5 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
                   <span>
                     Active Model: <strong className="text-slate-900">{useLipids ? 'Framingham 2008 Lipids' : 'Framingham 2008 BMI Backup'}</strong>
                   </span>
-                  <span className="font-clinical-mono font-semibold text-slate-900">
+                  <span className="font-clinical-mono font-bold text-slate-900">
                     Lipids {fc.framingham_lipids.risk_pct.toFixed(1)}% &bull; BMI {fc.framingham_bmi.risk_pct.toFixed(1)}%
                   </span>
                 </div>
@@ -979,31 +1056,33 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
             </section>
           </div>
 
-          {/* Symptoms, 12-Lead ECG & Stress Test */}
-          <section className="rounded-lg border border-slate-200 bg-white">
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
+          <section className="bento-card overflow-hidden">
+            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
               <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">
                 Symptoms, 12-Lead ECG &amp; Exercise Stress Test
               </h2>
-              <button
-                type="button"
-                onClick={() =>
-                  onSaveVitalsToTimeline(
-                    `Updated vitals/ECG: BP ${patient.sbp}/${patient.dbp}, TC ${patient.total_chol ?? '—'}, Oldpeak ${patient.oldpeak} mm, Risk ${fc.framingham_primary_pct.toFixed(1)}%.`
-                  )
-                }
-                className="rounded-md bg-[#005d5d] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#004b4d] cursor-pointer"
-              >
-                Save &amp; Log Snapshot
-              </button>
+              {perms.canEditVitals && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onSaveVitalsToTimeline(
+                      `Updated vitals/ECG: BP ${patient.sbp}/${patient.dbp}, TC ${patient.total_chol ?? '—'}, Oldpeak ${patient.oldpeak} mm, Risk ${fc.framingham_primary_pct.toFixed(1)}%.`
+                    )
+                  }
+                  className="rounded-xl bg-teal-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-teal-700 cursor-pointer"
+                >
+                  Save &amp; Log Snapshot
+                </button>
+              )}
             </div>
             <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
               <label className="block text-xs font-medium text-slate-700">
                 Chest Pain Type
                 <select
+                  disabled={!perms.canEditVitals}
                   value={patient.chest_pain_type}
                   onChange={(e) => update('chest_pain_type', Number(e.target.value))}
-                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-[#005d5d] focus:outline-none focus:ring-1 focus:ring-[#005d5d]"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm disabled:bg-slate-50"
                 >
                   <option value={0}>None reported</option>
                   <option value={1}>Typical angina</option>
@@ -1012,43 +1091,43 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
                   <option value={4}>Silent / asymptomatic</option>
                 </select>
               </label>
-
               <label className="block text-xs font-medium text-slate-700">
                 ECG ST Drop / Oldpeak (mm)
                 <input
                   type="number"
+                  disabled={!perms.canEditVitals}
                   step="0.1"
                   min={0}
                   max={6.5}
                   value={patient.oldpeak}
                   onChange={(e) => update('oldpeak', Number(e.target.value))}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm font-clinical-mono focus:border-[#005d5d] focus:outline-none focus:ring-1 focus:ring-[#005d5d]"
+                  className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-clinical-mono disabled:bg-slate-50"
                 />
               </label>
-
               <label className="block text-xs font-medium text-slate-700">
                 ECG ST Slope
                 <select
+                  disabled={!perms.canEditVitals}
                   value={patient.slope}
                   onChange={(e) => update('slope', Number(e.target.value))}
-                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-[#005d5d] focus:outline-none focus:ring-1 focus:ring-[#005d5d]"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm disabled:bg-slate-50"
                 >
                   <option value={1}>Upsloping (normal)</option>
                   <option value={2}>Flat (warning)</option>
                   <option value={3}>Downsloping (high concern)</option>
                 </select>
               </label>
-
               <label className="block text-xs font-medium text-slate-700">
                 Max Heart Rate (bpm)
                 <input
                   type="number"
+                  disabled={!perms.canEditVitals}
                   min={60}
                   max={220}
                   value={patient.thalach ?? ''}
                   placeholder={`~${220 - patient.age} expected`}
                   onChange={(e) => update('thalach', e.target.value === '' ? null : Number(e.target.value))}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm font-clinical-mono focus:border-[#005d5d] focus:outline-none focus:ring-1 focus:ring-[#005d5d]"
+                  className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-clinical-mono disabled:bg-slate-50"
                 />
               </label>
             </div>
@@ -1056,27 +1135,28 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
               <label className="inline-flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
+                  disabled={!perms.canEditVitals}
                   checked={patient.exang}
                   onChange={(e) => update('exang', e.target.checked)}
-                  className="h-4 w-4 rounded accent-[#005d5d]"
+                  className="h-4 w-4 rounded accent-teal-600"
                 />
                 Exercise-induced chest pain (angina)
               </label>
               <label className="inline-flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
+                  disabled={!perms.canEditVitals}
                   checked={patient.atrial_risk_flag}
                   onChange={(e) => update('atrial_risk_flag', e.target.checked)}
-                  className="h-4 w-4 rounded accent-[#005d5d]"
+                  className="h-4 w-4 rounded accent-teal-600"
                 />
                 Irregular heartbeat / palpitation risk flag
               </label>
             </div>
           </section>
 
-          {/* Longitudinal Flowsheet */}
-          <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-            <div className="border-b border-slate-200 px-5 py-3">
+          <section className="bento-card overflow-hidden">
+            <div className="border-b border-slate-100 px-5 py-3.5">
               <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">
                 Longitudinal Vitals &amp; Labs Flowsheet
               </h2>
@@ -1084,9 +1164,9 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-slate-100 text-xs">
                 <thead>
-                  <tr className="bg-slate-50 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                  <tr className="bg-slate-50/80 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                     <th className="py-2.5 pl-5 pr-3 text-left">Visit Date</th>
-                    <th className="px-3 py-2.5 text-left">Systolic / Diastolic (&lt;120/80)</th>
+                    <th className="px-3 py-2.5 text-left">BP (&lt;120/80)</th>
                     <th className="px-3 py-2.5 text-left">Total Chol (&lt;200)</th>
                     <th className="px-3 py-2.5 text-left">HDL (≥40/50)</th>
                     <th className="px-3 py-2.5 text-left">BMI (18.5–24.9)</th>
@@ -1095,21 +1175,21 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-clinical-mono">
                   <tr>
-                    <td className="py-2.5 pl-5 pr-3 font-sans font-semibold text-slate-900">Today (Active)</td>
-                    <td className={`px-3 py-2.5 ${cellHighlight(bpFlag.tone)}`}>{patient.sbp}/{patient.dbp} mmHg</td>
-                    <td className={`px-3 py-2.5 ${cellHighlight(cholFlag?.tone)}`}>{patient.total_chol ?? '—'} mg/dL</td>
-                    <td className={`px-3 py-2.5 ${cellHighlight(hdlFlag?.tone)}`}>{patient.hdl_chol ?? '—'} mg/dL</td>
-                    <td className={`px-3 py-2.5 ${cellHighlight(bmiFlag.tone)}`}>{patient.bmi.toFixed(1)} kg/m²</td>
-                    <td className={`py-2.5 pl-3 pr-5 ${cellHighlight(fbgFlag?.tone)}`}>{patient.fasting_glucose ?? '—'} mg/dL</td>
+                    <td className="py-3 pl-5 pr-3 font-sans font-bold text-slate-900">Today (Active)</td>
+                    <td className={`px-3 py-3 ${cellHighlight(bpFlag.tone)}`}>{patient.sbp}/{patient.dbp} mmHg</td>
+                    <td className={`px-3 py-3 ${cellHighlight(cholFlag?.tone)}`}>{patient.total_chol ?? '—'} mg/dL</td>
+                    <td className={`px-3 py-3 ${cellHighlight(hdlFlag?.tone)}`}>{patient.hdl_chol ?? '—'} mg/dL</td>
+                    <td className={`px-3 py-3 ${cellHighlight(bmiFlag.tone)}`}>{patient.bmi.toFixed(1)} kg/m²</td>
+                    <td className={`py-3 pl-3 pr-5 ${cellHighlight(fbgFlag?.tone)}`}>{patient.fasting_glucose ?? '—'} mg/dL</td>
                   </tr>
                   {visit.priorVitals.map((pv) => (
                     <tr key={pv.date} className="text-slate-600">
-                      <td className="py-2.5 pl-5 pr-3 font-sans">{pv.date}</td>
-                      <td className="px-3 py-2.5">{pv.sbp}/{pv.dbp} mmHg</td>
-                      <td className="px-3 py-2.5">{pv.total_chol ?? '—'} mg/dL</td>
-                      <td className="px-3 py-2.5">{pv.hdl_chol ?? '—'} mg/dL</td>
-                      <td className="px-3 py-2.5">{pv.bmi.toFixed(1)} kg/m²</td>
-                      <td className="py-2.5 pl-3 pr-5">{pv.fasting_glucose ?? '—'} mg/dL</td>
+                      <td className="py-3 pl-5 pr-3 font-sans">{pv.date}</td>
+                      <td className="px-3 py-3">{pv.sbp}/{pv.dbp} mmHg</td>
+                      <td className="px-3 py-3">{pv.total_chol ?? '—'} mg/dL</td>
+                      <td className="px-3 py-3">{pv.hdl_chol ?? '—'} mg/dL</td>
+                      <td className="px-3 py-3">{pv.bmi.toFixed(1)} kg/m²</td>
+                      <td className="py-3 pl-3 pr-5">{pv.fasting_glucose ?? '—'} mg/dL</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1121,116 +1201,133 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
 
       {/* SECTION 3: CLINICAL NOTE (SOAP) */}
       {activeTab === 'soap' && (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <section className="overflow-hidden rounded-lg border border-slate-200 bg-white lg:col-span-8">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-3">
-              <div>
-                <h2 className="text-sm font-bold text-slate-900">Clinical Encounter Note (SOAP)</h2>
-                <p className="text-[11px] text-slate-500">
-                  Author: {activeClinician.name} ({activeClinician.shortRole})
-                  {visit.signedAt && ` • Last signed ${visit.signedAt} by ${visit.signedBy}`}
-                </p>
+        <div className="space-y-4">
+          {!perms.canSignSoap && (
+            <RoleLockNotice
+              requiredRole="doctor"
+              actionLabel="Editing and signing SOAP encounter notes"
+              onSwitchRole={onSwitchRole}
+            />
+          )}
+
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            <section className="bento-card overflow-hidden lg:col-span-8">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3.5">
+                <div>
+                  <h2 className="text-sm font-bold text-slate-900">Clinical Encounter Note (SOAP)</h2>
+                  <p className="text-[11px] text-slate-500">
+                    Author: {activeClinician.name} ({activeClinician.shortRole})
+                    {visit.signedAt && ` • Last signed ${visit.signedAt} by ${visit.signedBy}`}
+                  </p>
+                </div>
+                {perms.canSignSoap && (
+                  <button
+                    type="button"
+                    onClick={() => setSoapDraft(buildDefaultSoapDraft(visit, fc))}
+                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" /> Reset Draft
+                  </button>
+                )}
               </div>
-              <button
-                type="button"
-                onClick={() => setSoapDraft(buildDefaultSoapDraft(visit, fc))}
-                className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-              >
-                <RotateCcw className="h-3.5 w-3.5" /> Reset Draft
-              </button>
-            </div>
 
-            <div className="space-y-4 p-5">
-              {([
-                ['subjective', 'S — Subjective (Chief Complaint & History)', 3],
-                ['objective', 'O — Objective (Vitals, Labs, ECG & Framingham)', 3],
-                ['assessment', 'A — Assessment (ICD-10 Diagnoses)', 4],
-                ['plan', 'P — Plan (Therapy, Referrals & Follow-Up)', 5],
-              ] as const).map(([key, label, rows]) => (
-                <label key={key} className="block text-xs font-semibold text-slate-800">
-                  {label}
-                  <textarea
-                    rows={rows}
-                    value={soapDraft[key]}
-                    onChange={(e) => setSoapDraft((prev) => ({ ...prev, [key]: e.target.value }))}
-                    className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2 text-xs font-normal leading-relaxed text-slate-900 focus:border-[#005d5d] focus:outline-none focus:ring-1 focus:ring-[#005d5d]"
-                  />
-                </label>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-5 py-3">
-              <div className="text-xs font-medium text-emerald-700">{soapSavedToast ?? ''}</div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleSaveSoap(false)}
-                  className="rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 cursor-pointer"
-                >
-                  Save Draft
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSaveSoap(true)}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-[#005d5d] px-4 py-2 text-xs font-semibold text-white hover:bg-[#004b4d] cursor-pointer"
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  Sign &amp; Finalize Encounter
-                </button>
+              <div className="space-y-4 p-5">
+                {([
+                  ['subjective', 'S — Subjective (Chief Complaint & History)', 3],
+                  ['objective', 'O — Objective (Vitals, Labs, ECG & Framingham)', 3],
+                  ['assessment', 'A — Assessment (ICD-10 Diagnoses)', 4],
+                  ['plan', 'P — Plan (Therapy, Referrals & Follow-Up)', 5],
+                ] as const).map(([key, label, rows]) => (
+                  <label key={key} className="block text-xs font-semibold text-slate-800">
+                    {label}
+                    <textarea
+                      rows={rows}
+                      disabled={!perms.canSignSoap}
+                      value={soapDraft[key]}
+                      onChange={(e) => setSoapDraft((prev) => ({ ...prev, [key]: e.target.value }))}
+                      className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs font-normal leading-relaxed text-slate-900 disabled:bg-slate-50 disabled:text-slate-500 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/15"
+                    />
+                  </label>
+                ))}
               </div>
-            </div>
-          </section>
 
-          {/* Interactive Care Plan Order Checklist */}
-          <section className="self-start overflow-hidden rounded-lg border border-slate-200 bg-white lg:col-span-4">
-            <div className="border-b border-slate-200 px-4 py-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                <ClipboardList className="h-3.5 w-3.5 text-[#005d5d]" />
-                CDSS Care Plan Checklist
-              </h3>
-            </div>
-            <div className="divide-y divide-slate-100 max-h-[600px] overflow-y-auto">
-              {groupOrder.map((gKey) => {
-                const list = groupedActions.filter((a) => a.group === gKey);
-                if (list.length === 0) return null;
-                return (
-                  <div key={gKey} className="p-4 space-y-2">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                      {ACTION_GROUP_LABELS[gKey].label}
-                    </div>
-                    {list.map((act) => {
-                      const checked = visit.checkedActions.includes(act.id);
-                      return (
-                        <label
-                          key={act.id}
-                          className={`flex items-start gap-2 rounded-md border p-2.5 text-xs cursor-pointer ${
-                            checked
-                              ? 'border-emerald-200 bg-emerald-50/50'
-                              : act.priority === 'urgent'
-                              ? 'border-red-200 bg-red-50/40'
-                              : 'border-slate-200 bg-white hover:bg-slate-50'
-                          }`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() => onToggleAction(act.id)}
-                            className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[#005d5d]"
-                          />
-                          <div>
-                            <div className={`font-semibold ${checked ? 'line-through text-slate-400' : 'text-slate-900'}`}>
-                              {act.title}
-                            </div>
-                            <div className="mt-0.5 text-[11px] text-slate-600">{act.detail}</div>
-                          </div>
-                        </label>
-                      );
-                    })}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5">
+                <div className="text-xs font-semibold text-emerald-700">{soapSavedToast ?? ''}</div>
+                {perms.canSignSoap ? (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleSaveSoap(false)}
+                      className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 cursor-pointer"
+                    >
+                      Save Draft
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSaveSoap(true)}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:from-teal-700 hover:to-emerald-700 cursor-pointer"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Sign &amp; Finalize Encounter
+                    </button>
                   </div>
-                );
-              })}
-            </div>
-          </section>
+                ) : (
+                  <RoleLockNotice requiredRole="doctor" onSwitchRole={onSwitchRole} compact />
+                )}
+              </div>
+            </section>
+
+            <section className="bento-card self-start overflow-hidden lg:col-span-4">
+              <div className="border-b border-slate-100 px-4 py-3.5">
+                <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
+                  <ClipboardList className="h-3.5 w-3.5 text-teal-600" />
+                  CDSS Care Plan Checklist
+                </h3>
+              </div>
+              <div className="max-h-[600px] divide-y divide-slate-100 overflow-y-auto">
+                {groupOrder.map((gKey) => {
+                  const list = groupedActions.filter((a) => a.group === gKey);
+                  if (list.length === 0) return null;
+                  return (
+                    <div key={gKey} className="space-y-2 p-4">
+                      <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                        {ACTION_GROUP_LABELS[gKey].label}
+                      </div>
+                      {list.map((act) => {
+                        const checked = visit.checkedActions.includes(act.id);
+                        return (
+                          <label
+                            key={act.id}
+                            className={`flex items-start gap-2 rounded-xl border p-2.5 text-xs cursor-pointer ${
+                              checked
+                                ? 'border-emerald-200 bg-emerald-50/50'
+                                : act.priority === 'urgent'
+                                ? 'border-rose-200 bg-rose-50/40'
+                                : 'border-slate-200 bg-white hover:bg-slate-50'
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              disabled={!perms.canSignSoap}
+                              checked={checked}
+                              onChange={() => onToggleAction(act.id)}
+                              className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-teal-600"
+                            />
+                            <div>
+                              <div className={`font-semibold ${checked ? 'line-through text-slate-400' : 'text-slate-900'}`}>
+                                {act.title}
+                              </div>
+                              <div className="mt-0.5 text-[11px] text-slate-600">{act.detail}</div>
+                            </div>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          </div>
         </div>
       )}
 
@@ -1238,11 +1335,11 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
       {activeTab === 'meds' && (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-8">
-            <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-              <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
+            <section className="bento-card overflow-hidden">
+              <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
                 <h2 className="text-sm font-bold text-slate-900">Active &amp; CDSS-Recommended Orders</h2>
                 <span
-                  className={`rounded border px-2 py-0.5 text-[10px] font-semibold ${
+                  className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${
                     visit.pharmacyStatus === 'Dispensed'
                       ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
                       : visit.pharmacyStatus === 'Pending Dispense'
@@ -1256,7 +1353,7 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
               <div className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-slate-100 text-xs">
                   <thead>
-                    <tr className="bg-slate-50 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                    <tr className="bg-slate-50/80 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                       <th className="py-2.5 pl-5 pr-3 text-left">Drug / Strength</th>
                       <th className="px-3 py-2.5 text-left">Regimen</th>
                       <th className="px-3 py-2.5 text-left">Indication</th>
@@ -1273,15 +1370,15 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
                     )}
                     {recMeds.map((m) => (
                       <tr key={m.id}>
-                        <td className="py-3 pl-5 pr-3 font-semibold text-slate-900">{m.drug}</td>
+                        <td className="py-3 pl-5 pr-3 font-bold text-slate-900">{m.drug}</td>
                         <td className="px-3 py-3 text-slate-700">{m.dosage} &bull; {m.frequency} ({m.duration})</td>
                         <td className="px-3 py-3 text-slate-600">{m.indication}</td>
-                        <td className="font-clinical-mono py-3 pl-3 pr-5 text-[10px] text-[#005d5d]">{m.sourceRules.join(', ')}</td>
+                        <td className="font-clinical-mono py-3 pl-3 pr-5 text-[10px] font-semibold text-teal-700">{m.sourceRules.join(', ')}</td>
                       </tr>
                     ))}
                     {visit.customMedOrders.map((cm) => (
                       <tr key={cm.id}>
-                        <td className="py-3 pl-5 pr-3 font-semibold text-slate-900">{cm.drug}</td>
+                        <td className="py-3 pl-5 pr-3 font-bold text-slate-900">{cm.drug}</td>
                         <td className="px-3 py-3 text-slate-700">{cm.dosage} &bull; {cm.frequency}</td>
                         <td className="px-3 py-3 text-slate-600">{cm.indication}</td>
                         <td className="py-3 pl-3 pr-5 text-[10px] text-slate-500">{cm.orderedBy}</td>
@@ -1292,51 +1389,60 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
               </div>
             </section>
 
-            {/* Add Custom Prescription Form */}
-            <section className="rounded-lg border border-slate-200 bg-white p-5">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3">
-                + Add Custom Prescription Order
-              </h3>
+            <section className="bento-card p-5">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                  + Add Custom Prescription Order
+                </h3>
+                {!perms.canOrderMeds && (
+                  <RoleLockNotice requiredRole="doctor" onSwitchRole={onSwitchRole} compact />
+                )}
+              </div>
               <form onSubmit={handleAddMedSubmit} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label className="block text-xs font-medium text-slate-700">
                   Medication Name &amp; Strength *
                   <input
                     required
+                    disabled={!perms.canOrderMeds}
                     value={newDrug}
                     onChange={(e) => setNewDrug(e.target.value)}
                     placeholder="e.g., Aspirin 80 mg"
-                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-[#005d5d] focus:outline-none focus:ring-1 focus:ring-[#005d5d]"
+                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm disabled:bg-slate-50"
                   />
                 </label>
                 <label className="block text-xs font-medium text-slate-700">
                   Dosage
                   <input
+                    disabled={!perms.canOrderMeds}
                     value={newDosage}
                     onChange={(e) => setNewDosage(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-[#005d5d] focus:outline-none focus:ring-1 focus:ring-[#005d5d]"
+                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm disabled:bg-slate-50"
                   />
                 </label>
                 <label className="block text-xs font-medium text-slate-700">
                   Frequency
                   <input
+                    disabled={!perms.canOrderMeds}
                     value={newFreq}
                     onChange={(e) => setNewFreq(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-[#005d5d] focus:outline-none focus:ring-1 focus:ring-[#005d5d]"
+                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm disabled:bg-slate-50"
                   />
                 </label>
                 <label className="block text-xs font-medium text-slate-700">
                   Clinical Indication
                   <input
+                    disabled={!perms.canOrderMeds}
                     value={newIndication}
                     onChange={(e) => setNewIndication(e.target.value)}
                     placeholder="e.g., Secondary prevention"
-                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-[#005d5d] focus:outline-none focus:ring-1 focus:ring-[#005d5d]"
+                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm disabled:bg-slate-50"
                   />
                 </label>
                 <div className="sm:col-span-2 flex justify-end pt-1">
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
+                    disabled={!perms.canOrderMeds}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" /> Add Order to Basket
                   </button>
@@ -1345,18 +1451,15 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
             </section>
           </div>
 
-          {/* Pharmacist Safety Verification Panel */}
-          <section className="self-start rounded-lg border border-slate-200 bg-white p-5 space-y-4 lg:col-span-4">
+          <section className="bento-card self-start space-y-4 p-5 lg:col-span-4">
             <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-              <ShieldCheck className="h-4 w-4 text-[#005d5d]" />
+              <ShieldCheck className="h-4 w-4 text-amber-600" />
               Pharmacist Verification
             </div>
 
             <div
-              className={`rounded-md border p-3 text-xs ${
-                hasAllergy
-                  ? 'border-red-200 bg-red-50 text-red-900'
-                  : 'border-slate-200 bg-slate-50 text-slate-700'
+              className={`rounded-xl border p-3 text-xs ${
+                hasAllergy ? 'border-rose-200 bg-rose-50 text-rose-900' : 'border-slate-200 bg-slate-50 text-slate-700'
               }`}
             >
               <div className="font-semibold">Patient Allergies</div>
@@ -1367,37 +1470,43 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
               <label className="flex items-start gap-2 cursor-pointer">
                 <input
                   type="checkbox"
+                  disabled={!perms.canDispense}
                   checked={allergyChecked}
                   onChange={(e) => setAllergyChecked(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-[#005d5d]"
+                  className="mt-0.5 h-4 w-4 accent-teal-600"
                 />
                 No allergy or drug-drug contraindication identified
               </label>
               <label className="flex items-start gap-2 cursor-pointer">
                 <input
                   type="checkbox"
+                  disabled={!perms.canDispense}
                   checked={doseChecked}
                   onChange={(e) => setDoseChecked(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-[#005d5d]"
+                  className="mt-0.5 h-4 w-4 accent-teal-600"
                 />
                 Dosage timing &amp; daily adherence counseling completed
               </label>
             </div>
 
-            <button
-              type="button"
-              onClick={onDispenseMeds}
-              className={`flex w-full items-center justify-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold cursor-pointer ${
-                visit.pharmacyStatus === 'Dispensed'
-                  ? 'border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-                  : 'bg-[#005d5d] text-white hover:bg-[#004b4d]'
-              }`}
-            >
-              <Pill className="h-3.5 w-3.5" />
-              {visit.pharmacyStatus === 'Dispensed'
-                ? `Dispensed ${visit.dispensedAt ?? ''}`
-                : 'Verify & Dispense Medication'}
-            </button>
+            {perms.canDispense ? (
+              <button
+                type="button"
+                onClick={onDispenseMeds}
+                className={`flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold shadow-sm cursor-pointer ${
+                  visit.pharmacyStatus === 'Dispensed'
+                    ? 'border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                    : 'bg-gradient-to-r from-amber-500 to-orange-600 text-white hover:from-amber-600 hover:to-orange-700'
+                }`}
+              >
+                <Pill className="h-3.5 w-3.5" />
+                {visit.pharmacyStatus === 'Dispensed'
+                  ? `Dispensed ${visit.dispensedAt ?? ''}`
+                  : 'Verify & Dispense Medication'}
+              </button>
+            ) : (
+              <RoleLockNotice requiredRole="pharmacist" onSwitchRole={onSwitchRole} compact />
+            )}
           </section>
         </div>
       )}
@@ -1405,40 +1514,45 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
       {/* SECTION 5: REFERRALS & SATUSEHAT FHIR R4 */}
       {activeTab === 'referral' && (
         <div className="space-y-5">
-          {/* Printable Hospital Sp.JP Referral Letter */}
-          <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-3 no-print">
+          <section className="bento-card overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50/70 px-5 py-3.5 no-print">
               <div className="text-xs font-bold uppercase tracking-wider text-slate-700">
                 Hospital Referral Letter (Surat Rujukan Sp.JP)
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                {visit.referralStatus === 'None' && (
-                  <button
-                    type="button"
-                    onClick={onRouteReferral}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 cursor-pointer"
-                  >
-                    <Send className="h-3.5 w-3.5" /> Route to Sp.JP
-                  </button>
-                )}
-                {visit.referralStatus !== 'None' && (
-                  <button
-                    type="button"
-                    onClick={onAcceptReferral}
-                    className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold cursor-pointer ${
-                      visit.referralStatus === 'Accepted'
-                        ? 'border border-emerald-200 bg-emerald-50 text-emerald-800'
-                        : 'bg-[#005d5d] text-white hover:bg-[#004b4d]'
-                    }`}
-                  >
-                    <Stethoscope className="h-3.5 w-3.5" />
-                    {visit.referralStatus === 'Accepted' ? 'Referral Accepted' : 'Accept Referral'}
-                  </button>
-                )}
+                {visit.referralStatus === 'None' &&
+                  (perms.canRouteReferral ? (
+                    <button
+                      type="button"
+                      onClick={onRouteReferral}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-rose-700 cursor-pointer"
+                    >
+                      <Send className="h-3.5 w-3.5" /> Route to Sp.JP
+                    </button>
+                  ) : (
+                    <RoleLockNotice requiredRole="doctor" onSwitchRole={onSwitchRole} compact />
+                  ))}
+                {visit.referralStatus !== 'None' &&
+                  (perms.canAcceptReferral ? (
+                    <button
+                      type="button"
+                      onClick={onAcceptReferral}
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold shadow-sm cursor-pointer ${
+                        visit.referralStatus === 'Accepted'
+                          ? 'border border-emerald-200 bg-emerald-50 text-emerald-800'
+                          : 'bg-gradient-to-r from-rose-500 to-red-600 text-white'
+                      }`}
+                    >
+                      <Stethoscope className="h-3.5 w-3.5" />
+                      {visit.referralStatus === 'Accepted' ? 'Referral Accepted' : 'Accept Referral'}
+                    </button>
+                  ) : (
+                    <RoleLockNotice requiredRole="cardiologist" onSwitchRole={onSwitchRole} compact />
+                  ))}
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer"
                 >
                   <Printer className="h-3.5 w-3.5" /> Print Letter
                 </button>
@@ -1464,41 +1578,41 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
               </div>
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
                   <div className="text-[10px] text-slate-500">Patient</div>
-                  <div className="font-semibold text-slate-900">{visit.displayName}</div>
+                  <div className="font-bold text-slate-900">{visit.displayName}</div>
                   <div className="text-[10px] text-slate-500">{patient.age}y {patient.sex === 'M' ? 'Male' : 'Female'}</div>
                 </div>
-                <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
                   <div className="text-[10px] text-slate-500">Blood Pressure</div>
-                  <div className="font-clinical-mono font-semibold text-slate-900">{patient.sbp}/{patient.dbp} mmHg</div>
+                  <div className="font-clinical-mono font-bold text-slate-900">{patient.sbp}/{patient.dbp} mmHg</div>
                   <div className="text-[10px] text-slate-500">{bpFlag.label}</div>
                 </div>
-                <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
                   <div className="text-[10px] text-slate-500">10-Year CVD Risk</div>
-                  <div className="font-clinical-mono font-semibold text-red-700">{fc.framingham_primary_pct.toFixed(1)}%</div>
+                  <div className="font-clinical-mono font-bold text-rose-700">{fc.framingham_primary_pct.toFixed(1)}%</div>
                   <div className="text-[10px] text-slate-500">CF {fc.composite_cvd_cf.toFixed(4)}</div>
                 </div>
-                <div className="rounded border border-slate-200 bg-slate-50 p-2.5">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
                   <div className="text-[10px] text-slate-500">ECG / Max HR</div>
-                  <div className="font-clinical-mono font-semibold text-slate-900">ST {patient.oldpeak} mm</div>
+                  <div className="font-clinical-mono font-bold text-slate-900">ST {patient.oldpeak} mm</div>
                   <div className="text-[10px] text-slate-500">HR {patient.thalach ?? '—'} bpm</div>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <div className="font-semibold text-slate-800 mb-1.5">Active ICD-10 Diagnoses</div>
+                  <div className="mb-1.5 font-bold text-slate-800">Active ICD-10 Diagnoses</div>
                   <ul className="space-y-1 text-slate-700">
                     {fc.icd10_codes.map((c) => (
                       <li key={c.code}>
-                        <span className="font-clinical-mono font-semibold text-[#005d5d]">{c.code}</span> — {c.description}
+                        <span className="font-clinical-mono font-bold text-indigo-700">{c.code}</span> — {c.description}
                       </li>
                     ))}
                   </ul>
                 </div>
                 <div>
-                  <div className="font-semibold text-slate-800 mb-1.5">Primary Care Actions Initiated</div>
+                  <div className="mb-1.5 font-bold text-slate-800">Primary Care Actions Initiated</div>
                   <ul className="list-disc space-y-1 pl-4 text-slate-700">
                     {groupedActions.slice(0, 5).map((a) => (
                       <li key={a.id}>{a.title}</li>
@@ -1509,23 +1623,20 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
             </div>
           </section>
 
-          {/* SATUSEHAT HL7 FHIR R4 Bundle */}
-          <section className="overflow-hidden rounded-lg border border-slate-200 bg-white no-print">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3">
+          <section className="bento-card overflow-hidden no-print">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
               <div>
-                <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                  <FileJson className="h-4 w-4 text-[#005d5d]" />
+                <h2 className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
+                  <FileJson className="h-4 w-4 text-indigo-600" />
                   SATUSEHAT HL7 FHIR R4 Bundle
                 </h2>
-                <p className="text-[11px] text-slate-500">
-                  {fhirEntries.length} FHIR resources ready for Kemenkes RI SATUSEHAT interoperability
-                </p>
+                <p className="text-[11px] text-slate-500">{fhirEntries.length} FHIR resources</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={handleCopyFhir}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
                 >
                   {copiedFhir ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
                   {copiedFhir ? 'Copied' : 'Copy JSON'}
@@ -1533,22 +1644,26 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
                 <button
                   type="button"
                   onClick={handleDownloadFhir}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
                 >
                   <Download className="h-3.5 w-3.5" /> Download .json
                 </button>
-                <button
-                  type="button"
-                  onClick={onSyncSatusehat}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
-                    visit.fhirSynced
-                      ? 'border border-emerald-200 bg-emerald-50 text-emerald-800'
-                      : 'bg-[#005d5d] text-white hover:bg-[#004b4d]'
-                  }`}
-                >
-                  <CloudUpload className="h-3.5 w-3.5" />
-                  {visit.fhirSynced ? `Synced ${visit.fhirSyncedAt ?? ''}` : 'Sync to SATUSEHAT'}
-                </button>
+                {perms.canSyncFhir ? (
+                  <button
+                    type="button"
+                    onClick={onSyncSatusehat}
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold shadow-sm cursor-pointer ${
+                      visit.fhirSynced
+                        ? 'border border-emerald-200 bg-emerald-50 text-emerald-800'
+                        : 'bg-gradient-to-r from-indigo-500 to-violet-600 text-white'
+                    }`}
+                  >
+                    <CloudUpload className="h-3.5 w-3.5" />
+                    {visit.fhirSynced ? `Synced ${visit.fhirSyncedAt ?? ''}` : 'Sync to SATUSEHAT'}
+                  </button>
+                ) : (
+                  <RoleLockNotice requiredRole="admin" onSwitchRole={onSwitchRole} compact />
+                )}
               </div>
             </div>
 
@@ -1556,37 +1671,37 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
               {fhirResourceCounts.map(([type, count]) => (
                 <span
                   key={type}
-                  className="font-clinical-mono inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700"
+                  className="font-clinical-mono inline-flex items-center gap-1 rounded-lg border border-indigo-100 bg-white px-2.5 py-0.5 text-[10px] font-semibold text-slate-700"
                 >
-                  {type} <span className="text-[#005d5d]">×{count}</span>
+                  {type} <span className="text-indigo-600">×{count}</span>
                 </span>
               ))}
             </div>
 
-            <pre className="font-clinical-mono max-h-[380px] overflow-auto bg-slate-950 p-4 text-[11px] leading-relaxed text-emerald-300">
+            <pre className="font-clinical-mono max-h-[380px] overflow-auto bg-[#0b1220] p-4 text-[11px] leading-relaxed text-emerald-300">
               {fhirJson}
             </pre>
           </section>
         </div>
       )}
 
-      {/* SECTION 6: CDSS RULES & REASONING AUDIT */}
+      {/* SECTION 6: CDSS RULES & AUDIT */}
       {activeTab === 'rules' && (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <section className="overflow-hidden rounded-lg border border-slate-200 bg-white lg:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-3">
+          <section className="bento-card overflow-hidden lg:col-span-7">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3.5">
               <div>
                 <h2 className="text-sm font-bold text-slate-900">
                   Forward Chaining Trace ({fc.fired_rules_count}/28 fired)
                 </h2>
                 <p className="text-[11px] text-slate-500">
-                  Composite MYCIN CF: <span className="font-clinical-mono font-semibold text-slate-800">{fc.composite_cvd_cf.toFixed(4)}</span>
+                  Composite MYCIN CF: <span className="font-clinical-mono font-bold text-slate-900">{fc.composite_cvd_cf.toFixed(4)}</span>
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAllRules((prev) => !prev)}
-                className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
               >
                 {showAllRules ? (
                   <>
@@ -1603,10 +1718,10 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
             {!showAllRules ? (
               <div className="divide-y divide-slate-100">
                 {fc.fired_rules.map((r) => (
-                  <div key={r.rule_id} className="px-5 py-3 text-xs">
+                  <div key={r.rule_id} className="px-5 py-3.5 text-xs">
                     <div className="flex items-start justify-between gap-2">
-                      <div className="font-semibold text-slate-900">
-                        <span className="font-clinical-mono mr-1.5 rounded border border-teal-200 bg-teal-50 px-1.5 py-0.5 text-[10px] font-semibold text-[#005d5d]">
+                      <div className="font-bold text-slate-900">
+                        <span className="font-clinical-mono mr-1.5 rounded-md border border-teal-200 bg-teal-50 px-1.5 py-0.5 text-[10px] font-bold text-teal-800">
                           {r.rule_id}
                         </span>
                         {r.name}
@@ -1616,7 +1731,7 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
                       </span>
                     </div>
                     <div className="font-clinical-mono mt-1.5 text-[11px] text-slate-500">{r.if_text}</div>
-                    <div className="mt-0.5 text-[11px] font-medium text-[#005d5d]">{r.then_text}</div>
+                    <div className="mt-0.5 text-[11px] font-semibold text-teal-700">{r.then_text}</div>
                   </div>
                 ))}
               </div>
@@ -1630,16 +1745,16 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
                       className={`px-5 py-2.5 text-xs ${didFire ? 'bg-teal-50/40' : 'bg-white'}`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <div className="font-semibold text-slate-800">
-                          <span className="font-clinical-mono mr-1.5 text-[#005d5d]">{rule.rule_id}</span>
+                        <div className="font-bold text-slate-800">
+                          <span className="font-clinical-mono mr-1.5 text-teal-700">{rule.rule_id}</span>
                           {rule.name}
                         </div>
                         <span
-                          className={`font-clinical-mono rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                            didFire ? 'bg-[#005d5d] text-white' : 'bg-slate-100 text-slate-500'
+                          className={`font-clinical-mono rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                            didFire ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-500'
                           }`}
                         >
-                          {didFire ? `FIRED (CF ${rule.cf.toFixed(2)})` : `IDLE (CF ${rule.cf.toFixed(2)})`}
+                          {didFire ? `FIRED (${rule.cf.toFixed(2)})` : `IDLE (${rule.cf.toFixed(2)})`}
                         </span>
                       </div>
                       <div className="font-clinical-mono mt-1 text-[10px] text-slate-500">{rule.if_text}</div>
@@ -1650,8 +1765,8 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
             )}
           </section>
 
-          <section className="self-start overflow-hidden rounded-lg border border-slate-200 bg-white lg:col-span-5">
-            <div className="space-y-2 border-b border-slate-200 px-5 py-3">
+          <section className="bento-card self-start overflow-hidden lg:col-span-5">
+            <div className="space-y-2 border-b border-slate-100 px-5 py-3.5">
               <div>
                 <h2 className="text-sm font-bold text-slate-900">Backward Chaining Goal Verifier</h2>
                 <p className="text-[11px] text-slate-500">Test a clinical hypothesis and trace supporting vs. failed rules</p>
@@ -1659,7 +1774,7 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
               <select
                 value={goal}
                 onChange={(e) => setGoal(e.target.value as HypothesisId)}
-                className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900 focus:border-[#005d5d] focus:outline-none focus:ring-1 focus:ring-[#005d5d]"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/15"
               >
                 {(Object.keys(GOAL_LABELS) as HypothesisId[]).map((g) => (
                   <option key={g} value={g}>
@@ -1670,7 +1785,7 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
             </div>
             <div className="space-y-3 p-5">
               <div
-                className={`flex items-center justify-between rounded-md border px-3 py-2 text-xs font-semibold ${
+                className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs font-bold ${
                   bc.proven
                     ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
                     : 'border-slate-200 bg-slate-50 text-slate-700'
@@ -1682,9 +1797,7 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
                   ) : (
                     <XCircle className="h-4 w-4 text-slate-400" />
                   )}
-                  {bc.proven
-                    ? `PROVEN (${bc.supporting_rules_count}/${bc.candidate_rules_checked} rules)`
-                    : 'NOT PROVEN'}
+                  {bc.proven ? `PROVEN (${bc.supporting_rules_count}/${bc.candidate_rules_checked} rules)` : 'NOT PROVEN'}
                 </span>
                 <span className="font-clinical-mono">CF {bc.goal_cf.toFixed(4)}</span>
               </div>
@@ -1693,18 +1806,18 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
                 {bc.trace.map((item) => (
                   <div
                     key={item.rule_id}
-                    className={`rounded-md border px-3 py-2 text-xs ${
+                    className={`rounded-xl border px-3.5 py-2.5 text-xs ${
                       item.satisfied ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/50'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-slate-900">
+                      <span className="font-bold text-slate-900">
                         <span className="font-clinical-mono mr-1 text-slate-600">{item.rule_id}</span>
                         {item.rule_name}
                       </span>
                       <span
-                        className={`font-clinical-mono rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                          item.satisfied ? 'bg-emerald-700 text-white' : 'bg-slate-200 text-slate-600'
+                        className={`font-clinical-mono rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                          item.satisfied ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600'
                         }`}
                       >
                         {item.status}
@@ -1719,23 +1832,24 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
         </div>
       )}
 
-      {/* OPENMRS O3 RIGHT-SIDE WORKSPACE SLIDE-OVER DRAWER: + RECORD VITALS */}
+      {/* SLIDE-OVER + RECORD VITALS WORKSPACE DRAWER */}
       {drawerOpen && (
         <div className="fixed inset-0 z-50 flex justify-end no-print">
-          <div className="fixed inset-0 bg-slate-900/35" onClick={() => setDrawerOpen(false)} />
-          <aside className="relative z-10 flex h-full w-full max-w-[400px] flex-col border-l border-slate-200 bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 bg-[#004b4d] px-5 py-3.5 text-white">
+          <div className="fixed inset-0 bg-slate-950/45 backdrop-blur-xs" onClick={() => setDrawerOpen(false)} />
+          <aside className="relative z-10 flex h-full w-full max-w-[420px] flex-col border-l border-slate-200 bg-white shadow-2xl">
+            <div className="hero-risk-card rounded-none px-5 py-4 text-white flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-bold">Record Vitals &amp; Labs</h2>
-                <p className="font-clinical-mono text-[11px] text-teal-100">
-                  Live 10-Yr Risk: {fc.framingham_primary_pct.toFixed(1)}% ({fc.overall_risk_tier})
+                <h2 className="text-sm font-bold flex items-center gap-2">
+                  <Activity className="h-4 w-4 text-teal-300" /> Record Vitals &amp; Labs
+                </h2>
+                <p className="font-clinical-mono mt-0.5 text-xs text-teal-200">
+                  Live Risk: {fc.framingham_primary_pct.toFixed(1)}% ({fc.overall_risk_tier})
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
-                className="rounded p-1 text-teal-100 hover:bg-white/15 hover:text-white cursor-pointer"
-                aria-label="Close workspace drawer"
+                className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-white cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1747,28 +1861,24 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
                   Systolic BP (mmHg)
                   <input
                     type="number"
-                    min={80}
-                    max={240}
                     value={patient.sbp}
                     onChange={(e) => update('sbp', Number(e.target.value))}
-                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-clinical-mono focus:border-[#005d5d] focus:outline-none focus:ring-1 focus:ring-[#005d5d]"
+                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-clinical-mono"
                   />
                 </label>
                 <label className="block font-medium text-slate-700">
                   Diastolic BP (mmHg)
                   <input
                     type="number"
-                    min={50}
-                    max={150}
                     value={patient.dbp}
                     onChange={(e) => update('dbp', Number(e.target.value))}
-                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-clinical-mono focus:border-[#005d5d] focus:outline-none focus:ring-1 focus:ring-[#005d5d]"
+                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-clinical-mono"
                   />
                 </label>
               </div>
 
               <div className="flex items-center justify-between border-t border-slate-100 pt-3">
-                <span className="font-semibold text-slate-800">Lipids Lab Panel</span>
+                <span className="font-bold text-slate-800">Lipids Lab Panel</span>
                 <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
                   <input
                     type="checkbox"
@@ -1777,7 +1887,7 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
                       if (e.target.checked) onUpdateFacts({ ...patient, total_chol: null, hdl_chol: null });
                       else onUpdateFacts({ ...patient, total_chol: 220, hdl_chol: 45 });
                     }}
-                    className="h-3.5 w-3.5 accent-[#005d5d]"
+                    className="h-3.5 w-3.5 accent-teal-600"
                   />
                   Use BMI backup
                 </label>
@@ -1791,10 +1901,8 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
                     disabled={!useLipids}
                     value={patient.total_chol ?? ''}
                     placeholder="No lab"
-                    onChange={(e) =>
-                      update('total_chol', e.target.value === '' ? null : Number(e.target.value))
-                    }
-                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-clinical-mono disabled:bg-slate-50 focus:border-[#005d5d] focus:outline-none focus:ring-1 focus:ring-[#005d5d]"
+                    onChange={(e) => update('total_chol', e.target.value === '' ? null : Number(e.target.value))}
+                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-clinical-mono disabled:bg-slate-50"
                   />
                 </label>
                 <label className="block font-medium text-slate-700">
@@ -1804,10 +1912,8 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
                     disabled={!useLipids}
                     value={patient.hdl_chol ?? ''}
                     placeholder="No lab"
-                    onChange={(e) =>
-                      update('hdl_chol', e.target.value === '' ? null : Number(e.target.value))
-                    }
-                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-clinical-mono disabled:bg-slate-50 focus:border-[#005d5d] focus:outline-none focus:ring-1 focus:ring-[#005d5d]"
+                    onChange={(e) => update('hdl_chol', e.target.value === '' ? null : Number(e.target.value))}
+                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-clinical-mono disabled:bg-slate-50"
                   />
                 </label>
               </div>
@@ -1818,11 +1924,9 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
                   <input
                     type="number"
                     step="0.1"
-                    min={14}
-                    max={50}
                     value={patient.bmi}
                     onChange={(e) => update('bmi', Number(e.target.value))}
-                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-clinical-mono focus:border-[#005d5d] focus:outline-none focus:ring-1 focus:ring-[#005d5d]"
+                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-clinical-mono"
                   />
                 </label>
                 <label className="block font-medium text-slate-700">
@@ -1830,41 +1934,23 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
                   <input
                     type="number"
                     value={patient.fasting_glucose ?? ''}
-                    placeholder="Optional"
-                    onChange={(e) =>
-                      update('fasting_glucose', e.target.value === '' ? null : Number(e.target.value))
-                    }
-                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-clinical-mono focus:border-[#005d5d] focus:outline-none focus:ring-1 focus:ring-[#005d5d]"
+                    onChange={(e) => update('fasting_glucose', e.target.value === '' ? null : Number(e.target.value))}
+                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-clinical-mono"
                   />
                 </label>
               </div>
 
               <div className="space-y-2 border-t border-slate-100 pt-3">
                 <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={patient.on_bp_meds}
-                    onChange={(e) => update('on_bp_meds', e.target.checked)}
-                    className="h-4 w-4 accent-[#005d5d]"
-                  />
+                  <input type="checkbox" checked={patient.on_bp_meds} onChange={(e) => update('on_bp_meds', e.target.checked)} className="h-4 w-4 accent-teal-600" />
                   Taking blood pressure medicine
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={patient.diabetes}
-                    onChange={(e) => update('diabetes', e.target.checked)}
-                    className="h-4 w-4 accent-[#005d5d]"
-                  />
+                  <input type="checkbox" checked={patient.diabetes} onChange={(e) => update('diabetes', e.target.checked)} className="h-4 w-4 accent-teal-600" />
                   Known Type 2 diabetes
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={patient.smoker}
-                    onChange={(e) => update('smoker', e.target.checked)}
-                    className="h-4 w-4 accent-[#005d5d]"
-                  />
+                  <input type="checkbox" checked={patient.smoker} onChange={(e) => update('smoker', e.target.checked)} className="h-4 w-4 accent-teal-600" />
                   Active smoker
                 </label>
               </div>
@@ -1873,58 +1959,51 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setDrawerEcgOpen((prev) => !prev)}
-                  className="flex w-full items-center justify-between text-xs font-semibold text-slate-800 cursor-pointer"
+                  className="flex w-full items-center justify-between text-xs font-bold text-slate-800 cursor-pointer"
                 >
                   <span>ECG &amp; Chest Pain Findings</span>
                   {drawerEcgOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                 </button>
                 {drawerEcgOpen && (
                   <div className="mt-3 space-y-3">
-                    <label className="block font-medium text-slate-700">
-                      Chest Pain Type
-                      <select
-                        value={patient.chest_pain_type}
-                        onChange={(e) => update('chest_pain_type', Number(e.target.value))}
-                        className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
-                      >
-                        <option value={0}>None</option>
-                        <option value={1}>Typical angina</option>
-                        <option value={2}>Atypical</option>
-                        <option value={3}>Non-anginal</option>
-                        <option value={4}>Silent / asymptomatic</option>
-                      </select>
-                    </label>
+                    <select
+                      value={patient.chest_pain_type}
+                      onChange={(e) => update('chest_pain_type', Number(e.target.value))}
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs"
+                    >
+                      <option value={0}>None</option>
+                      <option value={1}>Typical angina</option>
+                      <option value={2}>Atypical</option>
+                      <option value={3}>Non-anginal</option>
+                      <option value={4}>Silent / asymptomatic</option>
+                    </select>
                     <div className="grid grid-cols-2 gap-3">
-                      <label className="block font-medium text-slate-700">
-                        Oldpeak (mm)
-                        <input
-                          type="number"
-                          step="0.1"
-                          value={patient.oldpeak}
-                          onChange={(e) => update('oldpeak', Number(e.target.value))}
-                          className="mt-1 w-full rounded-md border border-slate-300 px-2.5 py-1.5 font-clinical-mono"
-                        />
-                      </label>
-                      <label className="block font-medium text-slate-700">
-                        Max HR (bpm)
-                        <input
-                          type="number"
-                          value={patient.thalach ?? ''}
-                          onChange={(e) => update('thalach', e.target.value === '' ? null : Number(e.target.value))}
-                          className="mt-1 w-full rounded-md border border-slate-300 px-2.5 py-1.5 font-clinical-mono"
-                        />
-                      </label>
+                      <input
+                        type="number"
+                        step="0.1"
+                        placeholder="Oldpeak mm"
+                        value={patient.oldpeak}
+                        onChange={(e) => update('oldpeak', Number(e.target.value))}
+                        className="rounded-xl border border-slate-200 px-3 py-2 font-clinical-mono"
+                      />
+                      <input
+                        type="number"
+                        placeholder="Max HR bpm"
+                        value={patient.thalach ?? ''}
+                        onChange={(e) => update('thalach', e.target.value === '' ? null : Number(e.target.value))}
+                        className="rounded-xl border border-slate-200 px-3 py-2 font-clinical-mono"
+                      />
                     </div>
                   </div>
                 )}
               </div>
             </div>
 
-            <div className="grid grid-cols-2 border-t border-slate-200">
+            <div className="grid grid-cols-2 gap-3 border-t border-slate-200 bg-slate-50 p-4">
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
-                className="bg-slate-800 py-3.5 text-xs font-semibold text-white hover:bg-slate-900 cursor-pointer"
+                className="rounded-xl border border-slate-300 bg-white py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
               >
                 Close
               </button>
@@ -1936,9 +2015,9 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
                   );
                   setDrawerOpen(false);
                 }}
-                className="bg-[#005d5d] py-3.5 text-xs font-semibold text-white hover:bg-[#004b4d] cursor-pointer"
+                className="rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 py-2.5 text-xs font-semibold text-white shadow-sm hover:from-teal-700 hover:to-emerald-700 cursor-pointer"
               >
-                Save &amp; Log to Timeline
+                Save &amp; Log
               </button>
             </div>
           </aside>

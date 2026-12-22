@@ -2,51 +2,157 @@ import { PRESET_PATIENTS, PatientFacts } from '../engine/cdss';
 
 export type ClinicianRole = 'doctor' | 'nurse' | 'pharmacist' | 'cardiologist' | 'admin';
 
+export interface RolePermissions {
+  homeRoute: '/' | '/pharmacy' | '/referrals' | '/satusehat';
+  canRegister: boolean;
+  canEditVitals: boolean;
+  canTriage: boolean;
+  canSignSoap: boolean;
+  canOrderMeds: boolean;
+  canRouteReferral: boolean;
+  canDispense: boolean;
+  canAcceptReferral: boolean;
+  canSyncFhir: boolean;
+}
+
 export interface ClinicianProfile {
   id: ClinicianRole;
   name: string;
+  title: string;
   shortRole: string;
   unit: string;
   initials: string;
+  accentFrom: string;
+  accentTo: string;
+  badgeClass: string;
+  permissionSummary: string[];
+  permissions: RolePermissions;
 }
 
 export const CLINICIANS: Record<ClinicianRole, ClinicianProfile> = {
-  doctor: {
-    id: 'doctor',
-    name: 'dr. Ahmad Fauzi',
-    shortRole: 'GP',
-    unit: 'General Practitioner • Klaster 3',
-    initials: 'AF',
-  },
   nurse: {
     id: 'nurse',
     name: 'Ns. Ratna Dewi, S.Kep',
+    title: 'Puskesmas Nurse',
     shortRole: 'Nurse',
-    unit: 'Puskesmas Nurse • Triage',
+    unit: 'Triage Desk • Klaster 3',
     initials: 'RD',
+    accentFrom: 'from-sky-500',
+    accentTo: 'to-blue-600',
+    badgeClass: 'bg-sky-50 text-sky-800 border-sky-200',
+    permissionSummary: ['Register patients', 'Edit vitals & labs', 'Route to GP'],
+    permissions: {
+      homeRoute: '/',
+      canRegister: true,
+      canEditVitals: true,
+      canTriage: true,
+      canSignSoap: false,
+      canOrderMeds: false,
+      canRouteReferral: false,
+      canDispense: false,
+      canAcceptReferral: false,
+      canSyncFhir: false,
+    },
+  },
+  doctor: {
+    id: 'doctor',
+    name: 'dr. Ahmad Fauzi',
+    title: 'General Practitioner',
+    shortRole: 'GP',
+    unit: 'Outpatient Clinic • Klaster 3',
+    initials: 'AF',
+    accentFrom: 'from-teal-500',
+    accentTo: 'to-emerald-600',
+    badgeClass: 'bg-teal-50 text-teal-800 border-teal-200',
+    permissionSummary: ['Edit vitals & ECG', 'Sign SOAP & prescribe', 'Route Sp.JP referral'],
+    permissions: {
+      homeRoute: '/',
+      canRegister: true,
+      canEditVitals: true,
+      canTriage: false,
+      canSignSoap: true,
+      canOrderMeds: true,
+      canRouteReferral: true,
+      canDispense: false,
+      canAcceptReferral: false,
+      canSyncFhir: false,
+    },
   },
   pharmacist: {
     id: 'pharmacist',
     name: 'apt. Dini Kusuma, S.Farm',
+    title: 'Clinical Pharmacist',
     shortRole: 'Pharm',
-    unit: 'Clinical Pharmacist • Pharmacy',
+    unit: 'Outpatient Pharmacy Unit',
     initials: 'DK',
+    accentFrom: 'from-amber-500',
+    accentTo: 'to-orange-600',
+    badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+    permissionSummary: ['Read-only charts & labs', 'Allergy check', 'Verify & dispense Rx'],
+    permissions: {
+      homeRoute: '/pharmacy',
+      canRegister: false,
+      canEditVitals: false,
+      canTriage: false,
+      canSignSoap: false,
+      canOrderMeds: false,
+      canRouteReferral: false,
+      canDispense: true,
+      canAcceptReferral: false,
+      canSyncFhir: false,
+    },
   },
   cardiologist: {
     id: 'cardiologist',
     name: 'dr. Hendra Gunawan, Sp.JP',
+    title: 'Cardiologist (Sp.JP)',
     shortRole: 'Sp.JP',
-    unit: 'Cardiologist • Referral Hospital',
+    unit: 'RSUD Cardiology Clinic',
     initials: 'HG',
+    accentFrom: 'from-rose-500',
+    accentTo: 'to-red-600',
+    badgeClass: 'bg-rose-50 text-rose-800 border-rose-200',
+    permissionSummary: ['Review ECG & risk CF', 'View referral letter', 'Accept Sp.JP referral'],
+    permissions: {
+      homeRoute: '/referrals',
+      canRegister: false,
+      canEditVitals: false,
+      canTriage: false,
+      canSignSoap: false,
+      canOrderMeds: false,
+      canRouteReferral: false,
+      canDispense: false,
+      canAcceptReferral: true,
+      canSyncFhir: false,
+    },
   },
   admin: {
     id: 'admin',
     name: 'Rizky Pratama, A.Md.RMIK',
+    title: 'Medical Records & QA',
     shortRole: 'RMIK',
-    unit: 'Medical Records & SATUSEHAT',
+    unit: 'Coding & SATUSEHAT Unit',
     initials: 'RP',
+    accentFrom: 'from-indigo-500',
+    accentTo: 'to-violet-600',
+    badgeClass: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+    permissionSummary: ['Audit ICD-10 codes', 'Export FHIR R4 JSON', 'Sync to SATUSEHAT'],
+    permissions: {
+      homeRoute: '/satusehat',
+      canRegister: false,
+      canEditVitals: false,
+      canTriage: false,
+      canSignSoap: false,
+      canOrderMeds: false,
+      canRouteReferral: false,
+      canDispense: false,
+      canAcceptReferral: false,
+      canSyncFhir: true,
+    },
   },
 };
+
+export const CLINICIAN_ORDER: ClinicianRole[] = ['nurse', 'doctor', 'pharmacist', 'cardiologist', 'admin'];
 
 export type VisitStatus = 'Waiting' | 'Ready for GP' | 'In Consult' | 'Completed';
 export type PharmacyStatus = 'None' | 'Pending Dispense' | 'Dispensed';
@@ -116,8 +222,8 @@ export interface ClinicVisit {
   priorVitals: PriorVitalRecord[];
 }
 
-const STORAGE_KEY = 'cardioguard_ehr_visits_v5';
-const CLINICIAN_STORAGE_KEY = 'cardioguard_active_clinician_v5';
+const STORAGE_KEY = 'cardioguard_ehr_visits_v6';
+const SESSION_ROLE_KEY = 'cardioguard_session_role_v6';
 
 export function getPatientInitials(name: string): string {
   const cleaned = name.replace(/^(Tn\.|Ny\.|Sdr\.|dr\.|Ns\.|apt\.)\s*/i, '').trim();
@@ -170,6 +276,7 @@ const PRESET_META: Record<
     priorVitals: [
       { date: '18-Sep-2026', sbp: 158, dbp: 94, total_chol: 254, hdl_chol: 38, bmi: 28.1, fasting_glucose: 128 },
       { date: '12-Jun-2026', sbp: 152, dbp: 92, total_chol: 248, hdl_chol: 39, bmi: 27.8, fasting_glucose: 124 },
+      { date: '08-Mar-2026', sbp: 148, dbp: 89, total_chol: 241, hdl_chol: 41, bmi: 27.4, fasting_glucose: 119 },
     ],
     timeline: [
       {
@@ -206,6 +313,7 @@ const PRESET_META: Record<
     fhirSynced: false,
     priorVitals: [
       { date: '05-Aug-2026', sbp: 142, dbp: 88, total_chol: 238, hdl_chol: 47, bmi: 26.5, fasting_glucose: 109 },
+      { date: '14-May-2026', sbp: 138, dbp: 86, total_chol: 232, hdl_chol: 48, bmi: 26.1, fasting_glucose: 106 },
     ],
     timeline: [
       {
@@ -286,6 +394,7 @@ const PRESET_META: Record<
     priorVitals: [
       { date: '02-Nov-2026', sbp: 172, dbp: 106, total_chol: 226, hdl_chol: 43, bmi: 27.2, fasting_glucose: 126 },
       { date: '15-Aug-2026', sbp: 166, dbp: 102, total_chol: 222, hdl_chol: 44, bmi: 27.0, fasting_glucose: 122 },
+      { date: '01-May-2026', sbp: 160, dbp: 98, total_chol: 218, hdl_chol: 45, bmi: 26.8, fasting_glucose: 120 },
     ],
     timeline: [
       {
@@ -371,19 +480,27 @@ export function saveVisits(visits: ClinicVisit[]): void {
   }
 }
 
-export function loadActiveClinician(): ClinicianRole {
+export function loadSignedInRole(): ClinicianRole | null {
   try {
-    const val = window.localStorage.getItem(CLINICIAN_STORAGE_KEY) as ClinicianRole | null;
-    if (val && val in CLINICIANS) return val;
+    const hashQuery = window.location.hash.includes('?') ? window.location.hash.split('?')[1] : '';
+    const params = new URLSearchParams(hashQuery);
+    const qRole = params.get('role') as ClinicianRole | null;
+    if (qRole && qRole in CLINICIANS) {
+      window.sessionStorage.setItem(SESSION_ROLE_KEY, qRole);
+      return qRole;
+    }
+    const stored = window.sessionStorage.getItem(SESSION_ROLE_KEY) as ClinicianRole | null;
+    if (stored && stored in CLINICIANS) return stored;
   } catch {
     // Ignore storage errors
   }
-  return 'doctor';
+  return null;
 }
 
-export function saveActiveClinician(role: ClinicianRole): void {
+export function saveSignedInRole(role: ClinicianRole | null): void {
   try {
-    window.localStorage.setItem(CLINICIAN_STORAGE_KEY, role);
+    if (!role) window.sessionStorage.removeItem(SESSION_ROLE_KEY);
+    else window.sessionStorage.setItem(SESSION_ROLE_KEY, role);
   } catch {
     // Ignore storage errors
   }
