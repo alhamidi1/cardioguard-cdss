@@ -20,6 +20,7 @@ export type HypothesisId =
 export interface PatientFacts {
   patient_id: string;
   name: string;
+  dob?: string; // ISO YYYY-MM-DD (used to auto-calculate age each year)
   age: number;
   sex: Sex;
   sbp: number;
@@ -879,6 +880,7 @@ export function generateFhirBundle(patient: PatientFacts, fc: ForwardChainingRes
           id: patient.patient_id,
           name: [{ text: patient.name }],
           gender: patient.sex === 'M' ? 'male' : 'female',
+          ...(patient.dob ? { birthDate: patient.dob } : {}),
         },
       },
       {
@@ -937,6 +939,7 @@ export const PRESET_PATIENTS: PatientFacts[] = [
   {
     patient_id: 'PKM-YOG-2026-042',
     name: 'Tn. Budi Santoso (Worked Case)',
+    dob: '1968-04-12',
     age: 58,
     sex: 'M',
     sbp: 164,
@@ -961,6 +964,7 @@ export const PRESET_PATIENTS: PatientFacts[] = [
   {
     patient_id: 'PKM-YOG-2026-019',
     name: 'Ny. Siti Rahmawati (Moderate Risk)',
+    dob: '1974-08-24',
     age: 52,
     sex: 'F',
     sbp: 146,
@@ -985,6 +989,7 @@ export const PRESET_PATIENTS: PatientFacts[] = [
   {
     patient_id: 'PKM-YOG-2026-007',
     name: 'Sdr. Andi Pratama (Low Risk)',
+    dob: '1992-11-03',
     age: 34,
     sex: 'M',
     sbp: 116,
@@ -1009,6 +1014,7 @@ export const PRESET_PATIENTS: PatientFacts[] = [
   {
     patient_id: 'PKM-YOG-2026-088',
     name: 'Ny. Kartini Wijaya (Hypertensive Crisis)',
+    dob: '1962-01-19',
     age: 64,
     sex: 'F',
     sbp: 188,

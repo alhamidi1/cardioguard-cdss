@@ -1,4 +1,5 @@
 import { PRESET_PATIENTS, PatientFacts } from '../engine/cdss';
+import { calculateAgeFromDob, formatDobDisplay, normalizeDobToIso } from '../utils/dob';
 
 export type ClinicianRole = 'doctor' | 'nurse' | 'pharmacist' | 'cardiologist' | 'admin';
 
@@ -262,7 +263,7 @@ const PRESET_META: Record<
 > = {
   'PKM-YOG-2026-042': {
     displayName: 'Tn. Budi Santoso',
-    dob: '12-Apr-1968',
+    dob: '1968-04-12',
     allergies: ['No Known Drug Allergies'],
     queueNumber: 'A-01',
     arrivalTime: '07:42',
@@ -301,7 +302,7 @@ const PRESET_META: Record<
   },
   'PKM-YOG-2026-019': {
     displayName: 'Ny. Siti Rahmawati',
-    dob: '24-Aug-1974',
+    dob: '1974-08-24',
     allergies: ['Penicillin (mild rash)'],
     queueNumber: 'A-02',
     arrivalTime: '08:05',
@@ -329,7 +330,7 @@ const PRESET_META: Record<
   },
   'PKM-YOG-2026-007': {
     displayName: 'Sdr. Andi Pratama',
-    dob: '03-Nov-1992',
+    dob: '1992-11-03',
     allergies: ['No Known Drug Allergies'],
     queueNumber: 'A-03',
     arrivalTime: '08:18',
@@ -378,7 +379,7 @@ const PRESET_META: Record<
   },
   'PKM-YOG-2026-088': {
     displayName: 'Ny. Kartini Wijaya',
-    dob: '19-Jan-1962',
+    dob: '1962-01-19',
     allergies: ['Sulfonamides (hives)'],
     queueNumber: 'A-04',
     arrivalTime: '08:27',
@@ -432,10 +433,12 @@ export function createSeedVisits(): ClinicVisit[] {
   return PRESET_PATIENTS.map((p, idx) => {
     const meta = PRESET_META[p.patient_id];
     const displayName = meta?.displayName ?? p.name.replace(/\s*\([^)]*\)\s*/g, '').trim();
+    const dob = normalizeDobToIso(meta?.dob ?? p.dob, p.age);
+    const computedAge = calculateAgeFromDob(dob);
     return {
-      facts: { ...p, name: displayName },
+      facts: { ...p, name: displayName, dob, age: computedAge },
       displayName,
-      dob: meta?.dob ?? `01-Jan-${2026 - p.age}`,
+      dob,
       allergies: meta?.allergies ?? ['No Known Drug Allergies'],
       queueNumber: meta?.queueNumber ?? `A-0${idx + 1}`,
       arrivalTime: meta?.arrivalTime ?? '08:30',
@@ -466,7 +469,15 @@ export function loadVisits(): ClinicVisit[] {
     if (!raw) return createSeedVisits();
     const parsed = JSON.parse(raw) as ClinicVisit[];
     if (!Array.isArray(parsed) || parsed.length === 0) return createSeedVisits();
-    return parsed;
+    return parsed.map((v) => {
+      const dob = normalizeDobToIso(v.dob ?? v.facts?.dob, v.facts?.age);
+      const age = calculateAgeFromDob(dob);
+      return {
+        ...v,
+        dob,
+        facts: { ...v.facts, dob, age },
+      };
+    });
   } catch {
     return createSeedVisits();
   }
@@ -510,7 +521,7 @@ export function createNewVisit(
   existingCount: number,
   input: {
     name: string;
-    age: number;
+    dob: string;
     sex: 'M' | 'F';
     sbp: number;
     dbp: number;
@@ -526,8 +537,8 @@ export function createNewVisit(
   const id = `PKM-YOG-2026-${seq}`;
   const qNum = `A-${String(existingCount + 1).padStart(2, '0')}`;
   const cleanName = input.name.trim() || 'New Patient';
-  const clampedAge = Math.max(20, Math.min(85, input.age || 45));
-  const birthYear = 2026 - clampedAge;
+  const dob = normalizeDobToIso(input.dob, 45, now);
+  const calculatedAge = calculateAgeFromDob(dob, now);
   const allergyList = input.allergies?.trim()
     ? input.allergies.split(',').map((s) => s.trim()).filter(Boolean)
     : ['No Known Drug Allergies'];
@@ -536,7 +547,8 @@ export function createNewVisit(
     facts: {
       patient_id: id,
       name: cleanName,
-      age: clampedAge,
+      dob,
+      age: calculatedAge,
       sex: input.sex,
       sbp: Math.max(80, Math.min(240, input.sbp || 120)),
       dbp: Math.max(50, Math.min(150, input.dbp || 80)),
@@ -558,7 +570,7 @@ export function createNewVisit(
       atrial_risk_flag: false,
     },
     displayName: cleanName,
-    dob: `15-Jun-${birthYear}`,
+    dob,
     allergies: allergyList,
     queueNumber: qNum,
     arrivalTime: `${hh}:${mm}`,
@@ -579,7 +591,7 @@ export function createNewVisit(
         actor: 'Registration Desk',
         role: 'Intake',
         title: `Checked in to Klaster 3 queue (${qNum})`,
-        detail: `Initial BP ${input.sbp}/${input.dbp} mmHg • ${input.chiefComplaint.trim() || 'Routine CVD screening'}.`,
+        detail: `DOB ${formatDobDisplay(dob)} (${calculatedAge}y) • Initial BP ${input.sbp}/${input.dbp} mmHg • ${input.chiefComplaint.trim() || 'Routine CVD screening'}.`,
         type: 'vitals',
       },
     ],

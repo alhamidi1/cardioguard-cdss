@@ -47,6 +47,7 @@ import {
   saveVisits,
 } from './data/clinicStore';
 import { buildGroupedActions } from './utils/clinicalActions';
+import { calculateAgeFromDob, defaultDobForAge, getTodayIso, normalizeDobToIso } from './utils/dob';
 import { StaffLoginPage } from './pages/StaffLoginPage';
 import { QueuePage } from './pages/QueuePage';
 import { PharmacyQueuePage } from './pages/PharmacyQueuePage';
@@ -61,7 +62,7 @@ const RegisterModal: React.FC<{
   onClose: () => void;
   onSubmit: (data: {
     name: string;
-    age: number;
+    dob: string;
     sex: 'M' | 'F';
     sbp: number;
     dbp: number;
@@ -71,7 +72,7 @@ const RegisterModal: React.FC<{
   }) => void;
 }> = ({ open, onClose, onSubmit }) => {
   const [name, setName] = useState('');
-  const [age, setAge] = useState(50);
+  const [dob, setDob] = useState(() => defaultDobForAge(50));
   const [sex, setSex] = useState<'M' | 'F'>('M');
   const [sbp, setSbp] = useState(138);
   const [dbp, setDbp] = useState(86);
@@ -81,12 +82,14 @@ const RegisterModal: React.FC<{
 
   if (!open) return null;
 
+  const calculatedAge = calculateAgeFromDob(dob);
+
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
-    onSubmit({ name, age, sex, sbp, dbp, chiefComplaint, allergies, bpjsNo });
+    if (!name.trim() || !dob) return;
+    onSubmit({ name, dob, sex, sbp, dbp, chiefComplaint, allergies, bpjsNo });
     setName('');
-    setAge(50);
+    setDob(defaultDobForAge(50));
     setSex('M');
     setSbp(138);
     setDbp(86);
@@ -128,13 +131,19 @@ const RegisterModal: React.FC<{
 
           <div className="grid grid-cols-2 gap-3">
             <label className="block font-medium text-slate-700">
-              Age (years)
+              <span className="flex items-center justify-between gap-1">
+                <span>Date of Birth *</span>
+                <span className="rounded-full bg-teal-50 border border-teal-200 px-1.5 py-0.5 text-[10px] font-semibold text-teal-700">
+                  Auto: {calculatedAge} yrs
+                </span>
+              </span>
               <input
-                type="number"
-                min={20}
-                max={85}
-                value={age}
-                onChange={(e) => setAge(Number(e.target.value))}
+                type="date"
+                required
+                min="1920-01-01"
+                max={getTodayIso()}
+                value={dob}
+                onChange={(e) => setDob(e.target.value)}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-clinical-mono"
               />
             </label>
@@ -234,6 +243,7 @@ interface ChartRouteWrapperProps {
   onSelectLastChart: (id: string) => void;
   onSwitchRole: (role: ClinicianRole) => void;
   onUpdateFacts: (facts: PatientFacts) => void;
+  onUpdateDob: (patientId: string, dobIso: string) => void;
   onSaveVitalsToTimeline: (patientId: string, summary: string) => void;
   onToggleAction: (patientId: string, actionId: string) => void;
   onSaveSoapNote: (patientId: string, note: SoapNote, finalize: boolean) => void;
@@ -256,6 +266,7 @@ const ChartRouteWrapper: React.FC<ChartRouteWrapperProps> = ({
   onSelectLastChart,
   onSwitchRole,
   onUpdateFacts,
+  onUpdateDob,
   onSaveVitalsToTimeline,
   onToggleAction,
   onSaveSoapNote,
@@ -288,6 +299,7 @@ const ChartRouteWrapper: React.FC<ChartRouteWrapperProps> = ({
       onChangeTab={(nextTab) => setSearchParams({ tab: nextTab })}
       onSwitchRole={onSwitchRole}
       onUpdateFacts={onUpdateFacts}
+      onUpdateDob={(dobIso) => onUpdateDob(id, dobIso)}
       onSaveVitalsToTimeline={(summary) => onSaveVitalsToTimeline(id, summary)}
       onToggleAction={(actionId) => onToggleAction(id, actionId)}
       onSaveSoapNote={(note, finalize) => onSaveSoapNote(id, note, finalize)}
@@ -420,6 +432,19 @@ const AppShell: React.FC = () => {
       prev.map((v) =>
         v.facts.patient_id === updatedFacts.patient_id
           ? { ...v, facts: updatedFacts, displayName: updatedFacts.name || v.displayName }
+          : v
+      )
+    );
+  };
+
+  const handleUpdateDob = (patientId: string, rawDob: string) => {
+    if (!activeClinician.permissions.canEditVitals) return;
+    const dob = normalizeDobToIso(rawDob);
+    const age = calculateAgeFromDob(dob);
+    setVisits((prev) =>
+      prev.map((v) =>
+        v.facts.patient_id === patientId
+          ? { ...v, dob, facts: { ...v.facts, dob, age } }
           : v
       )
     );
@@ -617,7 +642,7 @@ const AppShell: React.FC = () => {
 
   const handleRegister = (input: {
     name: string;
-    age: number;
+    dob: string;
     sex: 'M' | 'F';
     sbp: number;
     dbp: number;
@@ -1196,6 +1221,7 @@ const AppShell: React.FC = () => {
                     onSelectLastChart={setLastChartId}
                     onSwitchRole={handleSwitchRoleInPlace}
                     onUpdateFacts={handleUpdateFacts}
+                    onUpdateDob={handleUpdateDob}
                     onSaveVitalsToTimeline={handleSaveVitalsToTimeline}
                     onToggleAction={handleToggleAction}
                     onSaveSoapNote={handleSaveSoapNote}

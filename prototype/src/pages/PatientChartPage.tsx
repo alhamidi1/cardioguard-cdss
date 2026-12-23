@@ -55,6 +55,7 @@ import {
   getGlucoseFlag,
   getHdlFlag,
 } from '../utils/clinicalActions';
+import { formatDobDisplay, getTodayIso } from '../utils/dob';
 import {
   CircularRiskGauge,
   RiskFactorBars,
@@ -71,6 +72,7 @@ interface PatientChartPageProps {
   onChangeTab: (tab: ChartTab) => void;
   onSwitchRole: (role: ClinicianRole) => void;
   onUpdateFacts: (facts: PatientFacts) => void;
+  onUpdateDob: (dobIso: string) => void;
   onSaveVitalsToTimeline: (summary: string) => void;
   onToggleAction: (actionId: string) => void;
   onSaveSoapNote: (note: SoapNote, finalize: boolean) => void;
@@ -110,6 +112,7 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
   onChangeTab,
   onSwitchRole,
   onUpdateFacts,
+  onUpdateDob,
   onSaveVitalsToTimeline,
   onToggleAction,
   onSaveSoapNote,
@@ -369,7 +372,7 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
                 </span>
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-500">
-                <span>DOB: <span className="font-clinical-mono text-slate-700">{visit.dob}</span></span>
+                <span>DOB: <span className="font-clinical-mono text-slate-700">{formatDobDisplay(visit.dob)}</span></span>
                 <span>&bull;</span>
                 <span>RM: <span className="font-clinical-mono font-semibold text-slate-800">{patient.patient_id}</span></span>
                 <span>&bull;</span>
@@ -874,14 +877,19 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
               <div className="space-y-4 p-5">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <label className="block text-xs font-medium text-slate-700">
-                    <span className="flex min-h-[22px] items-center">Age (yrs)</span>
+                    <span className="flex min-h-[22px] items-center justify-between gap-1">
+                      <span>Date of Birth</span>
+                      <span className="rounded-full bg-teal-50 border border-teal-200 px-1.5 py-0.5 text-[10px] font-semibold text-teal-700">
+                        {patient.age} yrs (auto)
+                      </span>
+                    </span>
                     <input
-                      type="number"
+                      type="date"
                       disabled={!perms.canEditVitals}
-                      min={20}
-                      max={85}
-                      value={patient.age}
-                      onChange={(e) => update('age', Number(e.target.value))}
+                      min="1920-01-01"
+                      max={getTodayIso()}
+                      value={visit.dob}
+                      onChange={(e) => e.target.value && onUpdateDob(e.target.value)}
                       className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-clinical-mono disabled:bg-slate-50 disabled:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/15"
                     />
                   </label>
@@ -1581,7 +1589,9 @@ export const PatientChartPage: React.FC<PatientChartPageProps> = ({
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
                   <div className="text-[10px] text-slate-500">Patient</div>
                   <div className="font-bold text-slate-900">{visit.displayName}</div>
-                  <div className="text-[10px] text-slate-500">{patient.age}y {patient.sex === 'M' ? 'Male' : 'Female'}</div>
+                  <div className="text-[10px] text-slate-500">
+                    {patient.age}y {patient.sex === 'M' ? 'Male' : 'Female'} &bull; DOB {formatDobDisplay(visit.dob)}
+                  </div>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
                   <div className="text-[10px] text-slate-500">Blood Pressure</div>
